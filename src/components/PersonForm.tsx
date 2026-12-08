@@ -26,10 +26,13 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
   );
 
   return (
-    <section className="card space-y-4 p-4 sm:p-5" aria-labelledby={id('title')}>
-      <header>
+    <section className="space-y-5 p-5 sm:p-8" aria-labelledby={id('title')}>
+      <header className="flex items-end gap-4 border-b border-hair pb-4">
+        <span aria-hidden className="font-display text-6xl font-medium italic leading-[0.8] text-gold">{who}</span>
+        <div>
         <h2 id={id('title')} className="h2">Person {who}</h2>
         <p className="text-sm text-muted">{who === 'A' ? 'Treated as the bride side in directional Kootas' : 'Treated as the groom side in directional Kootas'}</p>
+        </div>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">

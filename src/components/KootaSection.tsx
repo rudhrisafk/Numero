@@ -1,43 +1,47 @@
-import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Koota } from '../engine/ashtakoot';
 import type { Result } from '../report';
 
 const color = (k: Koota) => k.score === k.max ? 'var(--color-good)' : k.score >= k.max / 2 ? 'var(--color-gold)' : 'var(--color-saffron)';
 
-export default function KootaSection({ result }: { result: Result }) {
-  const [open, setOpen] = useState<string[]>([]);
+export default function KootaSection({ result, open, onToggle }: { result: Result; open: string[]; onToggle: (key: string) => void }) {
   const { kootas, total } = result.match;
-  const toggle = (key: string) => setOpen((o) => o.includes(key) ? o.filter((x) => x !== key) : [...o, key]);
   const rows: [string, keyof Result['a']['chart']['panchang']][] = [['Tithi', 'tithi'], ['Yoga', 'yoga'], ['Karana', 'karana'], ['Varna', 'varna'], ['Vashya', 'vashya'], ['Yoni', 'yoni'], ['Gana', 'gana'], ['Nadi', 'nadi']];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <h2 className="h2">Ashtakoot 8-fold breakdown</h2>
-      <div className="grid gap-3 md:grid-cols-2">
-        {kootas.map((k) => {
+      <div className="border-t border-hair">
+        {kootas.map((k, i) => {
           const expanded = open.includes(k.key);
           return (
-            <article key={k.key} className="card avoid-break p-4">
-              <button className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-3 text-left" aria-expanded={expanded} aria-controls={`why-${k.key}`} onClick={() => toggle(k.key)}>
-                <span><span className="h3 block">{k.name}</span><span className="text-xs text-muted">{k.theme}</span></span>
-                <span className="flex items-center gap-2">
-                  <span className="nums font-display text-2xl font-semibold" style={{ color: color(k) }}>{k.score}<span className="text-base text-muted"> / {k.max}</span></span>
-                  <ChevronDown aria-hidden className={`no-print size-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+            <article key={k.key} id={`koota-${k.key}`} className="stagger avoid-break scroll-mt-24 border-b border-hair" style={{ animationDelay: `${i * 0.05}s` }}>
+              <button className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 px-2 py-5 print:!py-2 text-left transition-colors hover:bg-surface md:grid-cols-[1.3fr_1.4fr_9rem_5rem]" aria-expanded={expanded} aria-controls={`why-${k.key}`} onClick={() => onToggle(k.key)}>
+                <span>
+                  <span className="h3 block">{k.name}</span>
+                  <span className="text-xs text-muted">{k.theme}</span>
+                </span>
+                <span className="order-3 col-span-2 grid grid-cols-2 gap-3 text-sm md:order-none md:col-span-1">
+                  <span><span className="block text-xs text-muted">Partner A</span>{k.a}</span>
+                  <span><span className="block text-xs text-muted">Partner B</span>{k.b}</span>
+                </span>
+                <span className="order-4 col-span-2 h-1 overflow-hidden rounded-full bg-raised md:order-none md:col-span-1" role="progressbar" aria-label={`${k.name} score`} aria-valuenow={k.score} aria-valuemin={0} aria-valuemax={k.max}>
+                  <span className="grow-right block h-full rounded-full" style={{ width: `${(k.score / k.max) * 100}%`, background: color(k) }} />
+                </span>
+                <span className="order-2 flex items-center justify-end gap-2 md:order-none">
+                  <span className="nums font-display text-3xl font-medium" style={{ color: color(k) }}>{k.score}<span className="text-base text-muted">/{k.max}</span></span>
+                  <ChevronDown aria-hidden className={`no-print size-4 text-muted transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
                 </span>
               </button>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-raised" role="progressbar" aria-label={`${k.name} score`} aria-valuenow={k.score} aria-valuemin={0} aria-valuemax={k.max}>
-                <div className="h-full rounded-full" style={{ width: `${(k.score / k.max) * 100}%`, background: color(k) }} />
+              <div id={`why-${k.key}`} className={`collapse-row ${expanded ? 'is-open' : ''}`}>
+                <div>
+                  <div className="max-w-[70ch] px-2 pb-5 text-sm leading-7 print:!pb-2 print:!leading-5">
+                    <p className="text-muted">{k.why}</p>
+                    {k.note && <p className="mt-2 text-saffron">{k.note}</p>}
+                  </div>
+                </div>
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <div><dt className="text-xs text-muted">Partner A</dt><dd>{k.a}</dd></div>
-                <div><dt className="text-xs text-muted">Partner B</dt><dd>{k.b}</dd></div>
-              </dl>
-              <div id={`why-${k.key}`} className={`text-sm leading-relaxed ${expanded ? '' : 'screen-hidden'}`}>
-                <p className="mt-3 border-t border-hair pt-3 text-muted">{k.why}</p>
-                {k.note && <p className="mt-2 text-saffron">{k.note}</p>}
-              </div>
-              {k.note && !expanded && <p className="no-print mt-2 text-xs text-saffron">Dosha note inside</p>}
+              {k.note && !expanded && <p className="no-print px-2 pb-3 text-xs text-saffron">Includes a dosha note</p>}
             </article>
           );
         })}

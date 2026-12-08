@@ -31,7 +31,7 @@ function Stack({ items, x, y, cols, gap }: { items: { text: string; asc: boolean
         const row = Math.floor(i / cols);
         const inRow = Math.min(cols, items.length - row * cols);
         return (
-          <text key={item.text} x={x + ((i % cols) - (inRow - 1) / 2) * gap} y={y + (row - (rows - 1) / 2) * line}
+          <text key={item.text} className="pop" style={{ animationDelay: `${0.5 + i * 0.08}s` }} x={x + ((i % cols) - (inRow - 1) / 2) * gap} y={y + (row - (rows - 1) / 2) * line}
             textAnchor="middle" dominantBaseline="middle" fontSize={line < 16 ? 10 : 13} fontWeight={600}
             fill={item.asc ? 'var(--color-saffron)' : 'var(--color-ink)'}>{item.text}</text>
         );
@@ -50,11 +50,11 @@ export default function KundliChartSVG({ chart, style, title }: { chart: Chart; 
   return (
     <svg viewBox="0 0 400 400" className="mx-auto w-full max-w-[460px]" role="img" aria-label={`${title}, ${style} Indian chart. ${description}`}>
       <g fill="none" stroke="var(--color-gold)" strokeWidth="1" strokeOpacity=".55">
-        <rect x="1" y="1" width="398" height="398" />
+        <rect className="draw" pathLength={1} x="1" y="1" width="398" height="398" />
         {style === 'north' ? (
-          <path d="M1 1L399 399M399 1L1 399M200 1L399 200L200 399L1 200Z" />
+          <path className="draw" pathLength={1} d="M1 1L399 399M399 1L1 399M200 1L399 200L200 399L1 200Z" />
         ) : (
-          <path d="M100 1V399M300 1V399M1 100H399M1 300H399M200 1V100M200 300V399M1 200H100M300 200H399" />
+          <path className="draw" pathLength={1} d="M100 1V399M300 1V399M1 100H399M1 300H399M200 1V100M200 300V399M1 200H100M300 200H399" />
         )}
       </g>
       {style === 'north'

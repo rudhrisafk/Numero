@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Printer, RotateCcw, Sparkles, Users } from 'lucide-react';
+import { ArrowDown, ArrowRight, CheckCircle2, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
 import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
+import SkyWheel from './components/SkyWheel';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
 import { match } from './engine/ashtakoot';
 import { summaryText, type Result } from './report';
 import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
+import { reducedMotion } from './motion';
 
 const TABS = [['koota', 'Ashtakoot'], ['charts', 'Kundli Charts'], ['insights', 'Dosha & Insights']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -39,11 +41,20 @@ export default function App() {
   const [fallback, setFallback] = useState('');
   const resultsRef = useRef<HTMLDivElement>(null);
   const [scrollTick, setScrollTick] = useState(0);
+  const [openKootas, setOpenKootas] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => { if (scrollTick) resultsRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [scrollTick]);
+  const toggleKoota = (key: string) => setOpenKootas((o) => (o.includes(key) ? o.filter((x) => x !== key) : [...o, key]));
+  const pickKoota = (key: string) => {
+    setTab('koota');
+    setOpenKootas((o) => (o.includes(key) ? o : [...o, key]));
+    requestAnimationFrame(() => document.getElementById(`koota-${key}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' }));
+  };
+
+  useEffect(() => { if (scrollTick) resultsRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); }, [scrollTick]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t); }, [toast]);
 
-  const run = (x: BirthInput, y: BirthInput) => { setResult(calculate(x, y)); setFallback(''); setScrollTick((n) => n + 1); };
+  const run = (x: BirthInput, y: BirthInput) => { setResult(calculate(x, y)); setOpenKootas([]); setFallback(''); setScrollTick((n) => n + 1); };
 
   // Any edit makes the shown report out of date, so clear it.
   const edit = (setter: (v: BirthInput) => void) => (v: BirthInput) => { setter(v); setResult(null); };
@@ -76,49 +87,69 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="no-print border-b border-hair">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div className="flex items-center gap-3">
+      <header className="no-print sticky top-0 z-30 border-b border-hair bg-void/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Emblem />
-            <div>
-              <h1 className="font-display text-3xl font-semibold leading-none">Kundli Milan</h1>
-              <p className="mt-1 text-xs text-muted">Vedic matching · Ashtakoot Guna Milan</p>
-            </div>
-            <span className="nums ml-1 hidden rounded-full border border-hair px-3 py-1 text-xs text-gold sm:inline">Lahiri / Chitrapaksha {formatDegree(lahiriAyanamsa(new Date()))}</span>
-          </div>
-          <nav className="flex flex-wrap gap-2" aria-label="Quick actions">
-            <button className="btn" onClick={sample}><Users aria-hidden className="size-4" />Load Sample Couple</button>
-            <button className="btn" onClick={reset}><RotateCcw aria-hidden className="size-4" />Reset</button>
-            <button className="btn disabled:cursor-not-allowed disabled:opacity-40" disabled={!result} title={result ? undefined : 'Calculate a match first'} onClick={() => window.print()}><Printer aria-hidden className="size-4" />Print / Save PDF Report</button>
+            <span className="font-display text-2xl font-semibold leading-none max-[340px]:hidden">Kundli Milan</span>
+          </a>
+          <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted lg:inline">Lahiri / Chitrapaksha {formatDegree(lahiriAyanamsa(new Date()))}</span>
+          <nav className="flex gap-1" aria-label="Quick actions">
+            <button className="nav-btn" onClick={sample} aria-label="Load Sample Couple" title="Load Sample Couple"><Users aria-hidden className="size-4" /><span className="max-md:hidden">Load Sample Couple</span></button>
+            <button className="nav-btn" onClick={reset} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-md:hidden">Reset</span></button>
+            <button className="nav-btn" disabled={!result} onClick={() => window.print()} aria-label="Print / Save PDF Report" title={result ? 'Print / Save PDF Report' : 'Calculate a match first'}><Printer aria-hidden className="size-4" /><span className="max-md:hidden">Print / Save PDF Report</span></button>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <form onSubmit={submit} noValidate className="no-print">
-          <div className="grid gap-4 lg:grid-cols-2">
+      <div className="no-print starfield border-b border-hair">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
+          <div>
+            <h1 className="font-display text-[clamp(2.75rem,4.9vw,3.9rem)] font-medium leading-[0.98]">
+              <span className="rise block">Two charts.</span>
+              <span className="rise block" style={{ animationDelay: '.12s' }}>Thirty-six gunas.</span>
+              <em className="rise block text-gold" style={{ animationDelay: '.24s' }}>Every point explained.</em>
+            </h1>
+            <p className="rise mt-6 max-w-[46ch] leading-7 text-muted" style={{ animationDelay: '.36s' }}>
+              Ashtakoot Guna Milan from real planetary positions, with Manglik analysis, birth charts and a report you can keep.
+            </p>
+            <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.48s' }}>
+              <button className="btn btn-primary" onClick={() => formRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })}>Enter birth details<ArrowDown aria-hidden className="size-4" /></button>
+              <button className="btn" onClick={sample}>View a sample report</button>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-[500px]"><SkyWheel /></div>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-6xl px-4 py-12">
+        <form ref={formRef} onSubmit={submit} noValidate className="no-print scroll-mt-20">
+          <h2 className="h2">Birth details</h2>
+          <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded or stored.</p>
+          <div className="grid divide-hair rounded-md border border-hair bg-surface max-lg:divide-y lg:grid-cols-2 lg:divide-x">
             <PersonForm who="A" value={a} onChange={edit(setA)} showErrors={showErrors} />
             <PersonForm who="B" value={b} onChange={edit(setB)} showErrors={showErrors} />
           </div>
-          <div className="mt-5 text-center">
-            <button type="submit" className="btn btn-primary w-full sm:w-auto sm:min-w-72"><Sparkles aria-hidden className="size-4" />Calculate Guna Milan</button>
+          <div className="mt-6 flex justify-end">
+            <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto">Calculate Guna Milan<ArrowRight aria-hidden className="arrow size-4" /></button>
           </div>
         </form>
 
-        <div ref={resultsRef} className="scroll-mt-4">
+        <div ref={resultsRef} className="scroll-mt-20">
           {result && (
-            <div className="rise mt-10 print:mt-0">
+            <div key={result.now.getTime()} className="mt-20 print:mt-0">
               <header className="print-only mb-3 border-b border-hair pb-2">
                 <h1 className="font-display text-2xl font-semibold">Marriage Compatibility Report</h1>
                 <p>Ashtakoot Guna Milan · Lahiri / Chitrapaksha ayanamsa · Generated {result.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
               </header>
-              <Hero result={result} onCopy={copy} />
+              <Hero result={result} onCopy={copy} onPick={pickKoota} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
 
-              <div role="tablist" aria-label="Report sections" className="no-print mt-8 flex gap-1 overflow-x-auto border-b border-hair">
+              <div role="tablist" aria-label="Report sections" className="no-print relative mt-14 flex border-b border-hair sm:w-fit sm:min-w-[30rem]">
+                <span aria-hidden className="absolute bottom-[-1px] h-0.5 w-1/3 bg-gold transition-transform duration-300 ease-out" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
                 {TABS.map(([key, label], i) => (
                   <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls={`panel-${key}`} tabIndex={tab === key ? 0 : -1}
-                    className={`min-h-12 flex-1 cursor-pointer border-b-2 px-2 sm:flex-none sm:px-4 text-sm font-semibold ${tab === key ? 'border-gold text-gold' : 'border-transparent text-muted hover:text-ink'}`}
+                    className={`min-h-12 flex-1 basis-0 cursor-pointer px-1 text-sm font-semibold transition-colors max-sm:text-xs ${tab === key ? 'text-gold' : 'text-muted hover:text-ink'}`}
                     onClick={() => setTab(key)}
                     onKeyDown={(e) => {
                       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -129,15 +160,22 @@ export default function App() {
                     }}>{label}</button>
                 ))}
               </div>
-              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-6 ${tab === 'koota' ? '' : 'screen-hidden'}`}><KootaSection result={result} /></div>
-              <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-6 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
-              <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-6 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
+              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-10 ${tab === 'koota' ? '' : 'screen-hidden'}`}><KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
+              <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-10 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
+              <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-10 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
 
               <p className="mt-8 text-xs leading-relaxed text-muted">For cultural and informational guidance. Lookup tables and cancellation rules vary between traditions; consult a qualified astrologer before major decisions. A compatibility score is not medical, legal or relationship advice.</p>
             </div>
           )}
         </div>
       </main>
+
+      <footer className="no-print border-t border-hair">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
+          <span className="font-display text-lg text-ink">Kundli Milan</span>
+          <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
+        </div>
+      </footer>
 
       <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
         {toast && <p className="rise flex items-center gap-2 rounded-full border border-gold bg-raised px-4 py-3 text-sm shadow-2xl"><CheckCircle2 aria-hidden className="size-4 text-gold" />{toast}</p>}

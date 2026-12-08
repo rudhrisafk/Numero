@@ -1,23 +1,27 @@
-import { useEffect, useState } from 'react';
 import type { Tier } from '../engine/ashtakoot';
+import { useCountUp } from '../motion';
 
 export const TONE = { good: 'var(--color-good)', ok: 'var(--color-gold)', warn: 'var(--color-saffron)', bad: 'var(--color-bad)' };
 
+/** A dial of 36 segments, one per Guna. */
 export default function ScoreGauge({ score, tier }: { score: number; tier: Tier }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => { const t = setTimeout(() => setShown(score), 60); return () => clearTimeout(t); }, [score]);
-  const R = 92, C = 2 * Math.PI * R, ARC = 0.75;
-
+  const value = useCountUp(score);
+  const shown = Math.round(value * 2) / 2;
   return (
-    <svg viewBox="0 0 220 220" className="mx-auto w-full max-w-60" role="img" aria-label={`Total score ${score} out of 36, ${tier.label}`}>
-      <g transform="rotate(135 110 110)" fill="none" strokeWidth="12" strokeLinecap="round">
-        <circle cx="110" cy="110" r={R} stroke="var(--color-raised)" strokeDasharray={`${C * ARC} ${C}`} />
-        <circle cx="110" cy="110" r={R} stroke={TONE[tier.tone]} strokeDasharray={`${C * ARC} ${C}`}
-          strokeDashoffset={C * ARC * (1 - shown / 36)} opacity={shown ? 1 : 0}
-          style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)' }} />
-      </g>
-      <text x="110" y="116" textAnchor="middle" className="nums" fill="var(--color-ink)" style={{ font: '600 56px var(--font-display)' }}>{score}</text>
-      <text x="110" y="142" textAnchor="middle" className="nums" fill="var(--color-muted)" fontSize="14">out of 36</text>
+    <svg viewBox="0 0 300 300" className="mx-auto w-full max-w-80" role="img" aria-label={`Total score ${score} out of 36, ${tier.label}`}>
+      {Array.from({ length: 36 }, (_, i) => {
+        const fill = Math.max(0, Math.min(1, value - i));
+        return (
+          <g key={i} transform={`rotate(${i * 10 + 5} 150 150)`}>
+            <rect x="146" y="8" width="8" height="30" rx="1.5" fill="var(--color-raised)" />
+            <rect x="146" y={8 + 30 * (1 - fill)} width="8" height={30 * fill} rx="1.5" fill={TONE[tier.tone]} />
+          </g>
+        );
+      })}
+      <circle cx="150" cy="150" r="98" fill="none" stroke="var(--color-gold)" strokeOpacity=".25" />
+      <circle cx="150" cy="150" r="90" fill="none" stroke="var(--color-gold)" strokeOpacity=".14" strokeDasharray="1 6" className="spin-slow" />
+      <text x="150" y="166" textAnchor="middle" className="nums" fill="var(--color-ink)" style={{ font: '500 76px var(--font-display)' }}>{shown}</text>
+      <text x="150" y="196" textAnchor="middle" className="nums" fill="var(--color-muted)" fontSize="13">of 36 gunas</text>
     </svg>
   );
 }

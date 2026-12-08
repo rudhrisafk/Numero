@@ -6,9 +6,9 @@ import type { Person, Result } from '../report';
 
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="no-print inline-flex rounded-full border border-hair p-1">
+    <div role="group" aria-label={label} className="no-print inline-flex rounded-md border border-hair p-1">
       {options.map(([v, text]) => (
-        <button key={v} aria-pressed={value === v} onClick={() => onChange(v)} className={`min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition-colors ${value === v ? 'bg-gold text-void' : 'text-muted hover:text-ink'}`}>{text}</button>
+        <button key={v} aria-pressed={value === v} onClick={() => onChange(v)} className={`min-h-11 cursor-pointer rounded px-4 text-sm font-semibold transition-colors ${value === v ? 'bg-gold text-void' : 'text-muted hover:text-ink'}`}>{text}</button>
       ))}
     </div>
   );
@@ -57,7 +57,7 @@ export default function ChartSection({ result }: { result: Result }) {
         {people.map(([key, letter, p]) => (
           <figure key={key} className="card avoid-break m-0 p-4">
             <figcaption className="mb-3"><span className="h3">{p.input.name}</span><span className="block text-xs text-muted">Partner {letter} · {style === 'north' ? 'North Indian (houses fixed)' : 'South Indian (signs fixed)'}</span></figcaption>
-            <KundliChartSVG chart={p.chart} style={style} title={p.input.name} />
+            <KundliChartSVG key={style} chart={p.chart} style={style} title={p.input.name} />
             <p className="nums mt-3 text-xs leading-relaxed text-muted">
               JD {p.chart.julianDay.toFixed(5)} · LST {(p.chart.lst / 15).toFixed(3)} h · Ayanamsa {formatDegree(p.chart.ayanamsa)} · {formatOffset(p.chart.offset)}
             </p>
