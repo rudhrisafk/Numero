@@ -60,7 +60,7 @@ export function Marquee() {
 export function Petals() {
   const petals = useMemo(() => Array.from({ length: 36 }, (_, i) => ({
     left: (i * 47.7) % 100, delay: (i % 12) * 0.14, duration: 2.8 + (i % 5) * 0.35, drift: ((i % 9) - 4) * 26, size: 8 + (i % 4) * 3,
-    color: ['var(--color-gold)', 'var(--color-saffron)', '#FFD2A1'][i % 3],
+    color: ['var(--color-gold)', 'var(--color-saffron)', '#F08CA4'][i % 3],
   })), []);
   return (
     <div aria-hidden className="petals no-print pointer-events-none fixed inset-0 z-40 overflow-hidden">

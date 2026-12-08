@@ -134,7 +134,7 @@ export default function App() {
         <form ref={formRef} onSubmit={submit} noValidate className="no-print scroll-mt-20">
           <h2 className="reveal h2">Birth details</h2>
           <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded or stored.</p>
-          <div className="reveal grid divide-hair rounded-2xl border border-hair bg-surface max-lg:divide-y lg:grid-cols-2 lg:divide-x">
+          <div className="reveal grid divide-hair rounded-2xl border border-hair bg-surface shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
             <PersonForm who="A" value={a} onChange={edit(setA)} showErrors={showErrors} />
             <PersonForm who="B" value={b} onChange={edit(setB)} showErrors={showErrors} />
           </div>
