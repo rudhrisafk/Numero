@@ -96,6 +96,12 @@ export default function App() {
   const editJ = (v: BirthInput) => { setJ(v); setJResult(null); };
   const genJ = (v: BirthInput) => { setJResult({ input: v, chart: computeChart(v) }); setJTab('overview'); setJTick((n) => n + 1); };
   const sampleJ = () => { setJ(SAMPLE_A); genJ(SAMPLE_A); };
+  useEffect(() => {
+    // light haptic tick on buttons (Android WebView / supported browsers)
+    const tick = (e: Event) => { if ((e.target as HTMLElement).closest('button,[role=tab]')) try { navigator.vibrate?.(8); } catch { /* ignore */ } };
+    document.addEventListener('click', tick, true);
+    return () => document.removeEventListener('click', tick, true);
+  }, []);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
   useEffect(() => {
     const id = requestAnimationFrame(() => {
