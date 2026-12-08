@@ -11,8 +11,8 @@
     "test": "tsx test/engine.test.ts && tsx test/numerology.test.ts && tsx test/janam.test.ts"
   },
   "dependencies": {
-    "@capacitor/android": "^9.1.0",
-    "@capacitor/core": "^9.1.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource-variable/sora": "^5.3.0",
     "astronomy-engine": "^2.1.19",
