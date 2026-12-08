@@ -177,7 +177,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      {!saved.returning && <Intro />}
+      <Intro title={saved.mode === 'janam' ? 'Janam Kundli' : saved.mode === 'numero' ? 'Ank Jyotish' : 'Kundli Milan'} />
       <ToTop />
       <header className="glass-bar no-print sticky top-0 z-30">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:flex-nowrap sm:py-2">

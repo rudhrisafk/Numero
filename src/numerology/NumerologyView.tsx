@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { onEnter } from '../forms';
-import { ArrowRight, Printer } from 'lucide-react';
-import { Words } from '../components/Effects';
+import { ArrowRight, Printer, Grid3x3, Hash, CalendarRange, Sparkles, Mountain, Phone, Clover, Compass } from 'lucide-react';
+import ModeShowcase from '../components/ModeShowcase';
+import { Marquee, Words } from '../components/Effects';
 import { reducedMotion } from '../motion';
 import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
 import { Core, Future, Grid, Life, Lucky, Tools } from './sections';
 
+const MARQUEE = ['1 Sun', '2 Moon', '3 Jupiter', '4 Rahu', '5 Mercury', '6 Venus', '7 Ketu', '8 Saturn', '9 Mars', 'Lo Shu', 'Mulank', 'Bhagyank', 'Pinnacle', 'Kua'] as const;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky], ['tools', 'Name & tools', Tools]] as const;
 
@@ -47,6 +49,10 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
         </div>
       </div>
 
+      <Marquee items={MARQUEE} />
+      <ModeShowcase heading="What your numbers reveal" stats={[[9, 'Lo Shu grid cells'], [2, 'name systems'], [9, 'year road map'], [9, 'ruling grahas']]}
+        tiles={[['Mulank & Bhagyank', '1-9', 'Driver and life path numbers', Hash], ['Lo Shu grid', '3x3', 'Present, missing and repeated', Grid3x3], ['Personal year', '9y', 'Your cycle, year by year', CalendarRange], ['Pinnacles', '4', 'Four life phases and challenges', Mountain],
+          ['Love, money, career', '3', 'Traditional reading of each', Sparkles], ['Name & tools', 'A-Z', 'Pythagorean and Chaldean values', Phone], ['Lucky set', '5', 'Number, day, colour, gem, direction', Clover], ['Kua number', 'Feng Shui', 'Directions for your gender', Compass]]} />
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
         <div role="form" aria-label="Numerology details" onKeyDown={onEnter(submit)} className="reveal glow-border card p-5 sm:p-8">
           <div className="grid gap-4 md:grid-cols-2">

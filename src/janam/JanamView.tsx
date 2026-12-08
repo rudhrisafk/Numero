@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Printer } from 'lucide-react';
+import { ArrowRight, Printer, Orbit, Hourglass, Grid3x3, Home, Sparkles, Compass, Moon, Gem } from 'lucide-react';
+import ModeShowcase from '../components/ModeShowcase';
+import SkyWheel from '../components/SkyWheel';
 import PersonForm from '../components/PersonForm';
 import Mandala from '../components/Mandala';
-import { Words } from '../components/Effects';
+import { Marquee, Tilt, Words } from '../components/Effects';
 import { onEnter } from '../forms';
 import { reducedMotion } from '../motion';
 import { validateInput } from '../engine/astroEngine';
 import { SIGNS, NAKSHATRAS } from '../engine/ashtakootData';
+import { VARGAS } from '../engine/janam';
 import type { BirthInput } from '../engine/types';
 import type { Person } from '../report';
 import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
 
+const MARQUEE_EXTRA = ['Vimshottari', 'Ashtakavarga', 'Navamsa', 'Gochar', 'Yogas', 'Panchang'] as const;
 export const JANAM_TABS = [['overview', 'Overview'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
 const VIEW = { overview: Overview, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
 
@@ -33,7 +37,8 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0"><span className="aurora aurora-a loop" /><span className="aurora aurora-b loop" /></div>
         <Mandala className="absolute -left-48 -top-40 size-[620px] text-gold opacity-20 max-md:opacity-[.07]" />
-        <div className="relative mx-auto max-w-6xl px-4 py-12 md:py-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
+          <div>
           <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
             <Words text="One birth chart." />
             <Words text="Every detail" from={3} />
@@ -41,8 +46,14 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
           </h1>
           <p className="rise mt-5 max-w-[56ch] text-base leading-7 text-muted">Divisional charts D1 to D60, full Vimshottari table, Ashtakavarga, yogas, doshas, houses, transits, Sade Sati and remedies, from real Lahiri positions.</p>
           <button className="btn mt-6" onClick={onSample}>View a sample chart</button>
+          </div>
+          <div className="float loop mx-auto w-full max-w-[460px] max-md:hidden"><Tilt><SkyWheel /></Tilt></div>
         </div>
       </div>
+      <Marquee items={[...SIGNS, ...MARQUEE_EXTRA]} />
+      <ModeShowcase heading="Everything an astrologer checks" stats={[[VARGAS.length, 'divisional charts'], [120, 'year Vimshottari cycle'], [337, 'Sarva Ashtakavarga bindus'], [9, 'grahas calculated']]}
+        tiles={[['Divisional charts', `D1-D${VARGAS[VARGAS.length - 1].n}`, 'Navamsa, Dashamsa and every Varga', Orbit], ['Vimshottari Dasha', '120y', 'Maha, Antar and Pratyantar', Hourglass], ['Ashtakavarga', '337', 'Bhinna and Sarva tables', Grid3x3], ['Bhava', '12', 'Houses, lords and aspects', Home],
+          ['Yogas & Doshas', '20+', 'Raja, Dhana, Kaal Sarp and more', Sparkles], ['Transits', 'Any date', 'Gochar from Moon and Lagna', Compass], ['Sade Sati', '7.5y', 'Saturn over your Moon', Moon], ['Remedies', '4', 'Gem, day, colour and mantra', Gem]]} />
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
         <div role="form" aria-label="Janam Kundli details" onKeyDown={onEnter(submit)} className="reveal glow-border glass rounded-2xl">
           <PersonForm who="J" value={input} onChange={onChange} showErrors={showErrors} />

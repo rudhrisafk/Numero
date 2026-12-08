@@ -38,13 +38,13 @@ export function Tilt({ children }: { children: ReactNode }) {
   return <div className="transition-transform duration-200 ease-out" onPointerMove={move} onPointerLeave={(e) => { e.currentTarget.style.transform = ''; }}>{children}</div>;
 }
 
-export function Marquee() {
+export function Marquee({ items = NAKSHATRAS }: { items?: readonly string[] }) {
   return (
     <div aria-hidden className="no-print marquee overflow-hidden border-y border-hair bg-surface py-3.5">
       <div className="marquee-track loop flex w-max">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex">
-            {NAKSHATRAS.map((n) => <span key={n} className="flex items-center gap-6 pr-6 text-sm font-semibold text-muted">{n}<span className="text-saffron">✦</span></span>)}
+            {items.map((n) => <span key={n} className="flex items-center gap-6 pr-6 text-sm font-semibold text-muted">{n}<span className="text-saffron">✦</span></span>)}
           </div>
         ))}
       </div>
@@ -67,11 +67,18 @@ export function Petals() {
   );
 }
 
-/** Brief opening curtain; never blocks clicks. */
-export function Intro() {
+/** Opening curtain: rings draw, lotus blooms, light bursts, wordmark rises. Never blocks clicks. */
+export function Intro({ title = 'Kundli Milan', tagline = 'Ashtakoot · Janam · Ank' }: { title?: string; tagline?: string }) {
   return (
     <div aria-hidden className="intro no-print">
+      <span className="intro-glow" />
+      <svg viewBox="0 0 200 200" className="intro-rings">
+        {[92, 76, 60].map((r, i) => <circle key={r} cx="100" cy="100" r={r} pathLength={1} className="intro-ring" style={{ animationDelay: `${0.1 + i * 0.18}s` }} />)}
+        {Array.from({ length: 12 }, (_, i) => <circle key={i} cx="100" cy="8" r="2.2" className="intro-dot" style={{ transform: `rotate(${i * 30}deg)`, transformOrigin: '100px 100px', animationDelay: `${0.5 + i * 0.05}s` }} />)}
+      </svg>
       <Logo className="intro-logo size-24" />
+      <p className="intro-word">{title.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.8 + i * 0.045}s` }}>{c === ' ' ? '\u00a0' : c}</span>)}</p>
+      <p className="intro-tag">{tagline}</p>
     </div>
   );
 }
