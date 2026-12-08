@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { onEnter } from '../forms';
-import { ArrowRight, Printer, Grid3x3, Hash, CalendarRange, Sparkles, Mountain, Phone, Clover, Compass } from 'lucide-react';
+import { ArrowRight, Printer, ArrowDown, Grid3x3, Hash, CalendarRange, Sparkles, Mountain, Phone, Clover, Compass } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
 import { Marquee, Tilt, Words } from '../components/Effects';
 import Chakra from '../components/Chakra';
@@ -18,6 +18,7 @@ interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result
 export default function NumerologyView({ input, onChange, result, onSubmit, onSample, onPrint, tab, onTab: setTab, scrollTick }: Props) {
   const [touched, setTouched] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const errors = validateNumero(input);
   const set = (patch: Partial<NumeroInput>) => onChange({ ...input, ...patch });
   // Scroll to the reading only after a new reveal, not when the page is reopened or the mode is switched.
@@ -42,7 +43,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
               <span className="block"><Words text="Your numbers." from={5} className="gradient-text" /></span>
             </h1>
             <p className="rise mt-5 max-w-[46ch] text-base leading-7 text-muted">Lo Shu grid, core numbers, love, money, career and a nine-year road map.</p>
-            <button className="btn mt-6" onClick={onSample}>View a sample reading</button>
+            <div className="mt-6 flex flex-wrap gap-3"><button className="btn btn-glass" onClick={() => formRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })}>Enter details<ArrowDown aria-hidden className="size-4" /></button><button className="btn" onClick={onSample}>View a sample reading</button></div>
           </div>
           <div className="mx-auto w-full max-w-[460px] max-md:max-w-[300px]"><Tilt><Chakra label="Rotating numerology chakra" outer={OUTER} inner={['1', '2', '3', '4', '5', '6', '7', '8', '9']} core={String(result ? result.lifePath : 9)} sub={result ? 'LIFE PATH' : 'ANK'} /></Tilt></div>
         </div>
@@ -53,7 +54,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
         tiles={[['Mulank & Bhagyank', '1-9', 'Driver and life path numbers', Hash], ['Lo Shu grid', '3x3', 'Present, missing and repeated', Grid3x3], ['Personal year', '9y', 'Your cycle, year by year', CalendarRange], ['Pinnacles', '4', 'Four life phases and challenges', Mountain],
           ['Love, money, career', '3', 'Traditional reading of each', Sparkles], ['Name & tools', 'A-Z', 'Pythagorean and Chaldean values', Phone], ['Lucky set', '5', 'Number, day, colour, gem, direction', Clover], ['Kua number', 'Feng Shui', 'Directions for your gender', Compass]]} />
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
-        <div role="form" aria-label="Numerology details" onKeyDown={onEnter(submit)} className="reveal glow-border card p-5 sm:p-8">
+        <div ref={formRef} role="form" aria-label="Numerology details" onKeyDown={onEnter(submit)} className="reveal glow-border card p-5 sm:p-8">
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label" htmlFor="n-name">Full name (as on birth records)</label>

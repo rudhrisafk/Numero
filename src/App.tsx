@@ -228,7 +228,7 @@ export default function App() {
               Ashtakoot Guna Milan from real planetary positions, with Manglik analysis, birth charts and a report you can keep.
             </p>
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.48s' }}>
-              <button className="btn btn-primary" onClick={() => formRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })}>Enter birth details<ArrowDown aria-hidden className="size-4" /></button>
+              <button className="btn btn-glass" onClick={() => formRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })}>Enter details<ArrowDown aria-hidden className="size-4" /></button>
               <button className="btn" onClick={sample}>View a sample report</button>
             </div>
           </div>

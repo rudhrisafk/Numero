@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Printer, Orbit, Hourglass, Grid3x3, Home, Sparkles, Compass, Moon, Gem } from 'lucide-react';
+import { ArrowRight, Printer, ArrowDown, Orbit, Hourglass, Grid3x3, Home, Sparkles, Compass, Moon, Gem } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
 import Chakra from '../components/Chakra';
 import PersonForm from '../components/PersonForm';
@@ -25,6 +25,7 @@ interface Props { input: BirthInput; onChange: (v: BirthInput) => void; result: 
 export default function JanamView({ input, onChange, result, now, onSubmit, onSample, onPrint, tab, onTab, scrollTick }: Props) {
   const [showErrors, setShowErrors] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const seen = useRef(scrollTick);
   useEffect(() => {
     if (scrollTick === seen.current) return;
@@ -47,7 +48,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
             <span className="block"><Words text="an astrologer needs." from={5} className="gradient-text" /></span>
           </h1>
           <p className="rise mt-5 max-w-[56ch] text-base leading-7 text-muted">Divisional charts D1 to D60, full Vimshottari table, Ashtakavarga, yogas, doshas, houses, transits, Sade Sati and remedies, from real Lahiri positions.</p>
-          <button className="btn mt-6" onClick={onSample}>View a sample chart</button>
+          <div className="mt-6 flex flex-wrap gap-3"><button className="btn btn-glass" onClick={() => formRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })}>Enter details<ArrowDown aria-hidden className="size-4" /></button><button className="btn" onClick={onSample}>View a sample chart</button></div>
           </div>
           <div className="mx-auto w-full max-w-[460px] max-md:max-w-[300px]"><Tilt><Chakra label="Rotating zodiac chakra" outer={ZODIAC} inner={GRAHAS} core={result ? SIGNS[result.chart.asc.sign].slice(0, 3) : 'Om'} sub={result ? 'LAGNA' : 'JANAM'} /></Tilt></div>
         </div>
@@ -57,7 +58,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
         tiles={[['Divisional charts', `D1-D${VARGAS[VARGAS.length - 1].n}`, 'Navamsa, Dashamsa and every Varga', Orbit], ['Vimshottari Dasha', '120y', 'Maha, Antar and Pratyantar', Hourglass], ['Ashtakavarga', '337', 'Bhinna and Sarva tables', Grid3x3], ['Bhava', '12', 'Houses, lords and aspects', Home],
           ['Yogas & Doshas', '20+', 'Raja, Dhana, Kaal Sarp and more', Sparkles], ['Transits', 'Any date', 'Gochar from Moon and Lagna', Compass], ['Sade Sati', '7.5y', 'Saturn over your Moon', Moon], ['Remedies', '4', 'Gem, day, colour and mantra', Gem]]} />
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
-        <div role="form" aria-label="Janam Kundli details" onKeyDown={onEnter(submit)} className="reveal glow-border glass rounded-2xl">
+        <div ref={formRef} role="form" aria-label="Janam Kundli details" onKeyDown={onEnter(submit)} className="reveal glow-border glass rounded-2xl">
           <PersonForm who="J" value={input} onChange={onChange} showErrors={showErrors} />
           <div className="flex justify-end px-5 pb-6 sm:px-8"><button type="button" onClick={submit} className="btn btn-primary btn-lg w-full sm:w-auto">Generate Janam Kundli<ArrowRight aria-hidden className="arrow size-4" /></button></div>
         </div>
