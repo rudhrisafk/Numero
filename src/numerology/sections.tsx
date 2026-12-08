@@ -1,9 +1,12 @@
-import { PLANES, LOSHU, type Numerology } from './engine';
+import { useState } from 'react';
+import { PLANES, LOSHU, numerology, validateNumero, type Numerology } from './engine';
+import { birthExtras, compatibility, fitFor, letterTable, numberTool } from './extras';
 import { GRID_MEANING, KARMIC_DEBT, LUCKY, NUMBERS, YEARS } from './texts';
 import LoShuGrid from './LoShuGrid';
 import Radar from '../components/Radar';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const profile = (n: number) => NUMBERS[n] ?? NUMBERS[((n - 1) % 9) + 1];
 
 export function coreNumbers(d: Numerology): [string, number, string][] {
@@ -16,10 +19,12 @@ export function coreNumbers(d: Numerology): [string, number, string][] {
 
 export function Core({ d }: { d: Numerology }) {
   const lp = profile(d.lifePath);
+  const bx = birthExtras(d.input);
   const extra: [string, string][] = [
     ['Birthday number', String(d.birthday)], ['Attitude number', String(d.attitude)], ['Maturity number', String(d.maturity)],
     ['Balance number', String(d.balance)], ['Subconscious self', `${d.subconscious} of 9`], ['Hidden passion', d.hiddenPassion.join(', ')],
     ['Kua number', d.kua ? String(d.kua) : 'Select gender'], ['Age', String(d.age)],
+    ['Born on', `${bx.weekday} (${bx.weekdayPlanet})`], ['Western Sun sign', bx.westernSign], ['Universal year', String(bx.universalYear)], ['Personal year', String(d.personal.year)],
   ];
   return (
     <div className="space-y-6">
@@ -161,7 +166,7 @@ export function Future({ d }: { d: Numerology }) {
         <ul className="mt-3 grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-4">
           {d.months.map((m) => (
             <li key={m.month} className={`rounded-xl border p-3 ${m.month === d.now.getMonth() ? 'border-gold bg-raised' : 'border-hair'}`}>
-              <p className="flex justify-between font-bold"><span>{MONTHS[m.month]}</span><span className="nums text-gold">{m.number}</span></p>
+              <p className="flex justify-between font-bold"><span>{SHORT[m.month]}</span><span className="nums text-gold">{m.number}</span></p>
               <p className="text-xs text-muted">{YEARS[m.number].title}</p>
             </li>
           ))}
@@ -208,6 +213,71 @@ export function Lucky({ d }: { d: Numerology }) {
         <h3 className="h3">Favourable dates of any month</h3>
         <p className="nums mt-2 text-lg font-bold text-gold">{dates.join(' · ') || 'No shared friendly number'}</p>
         <p className="mt-2 text-xs text-muted">Based on numbers friendly to both your Mulank and Bhagyank. Friendship tables differ between schools. Do not buy a gemstone on numerology alone.</p>
+      </section>
+    </div>
+  );
+}
+
+const FIT_TEXT = { supportive: 'Supportive: friendly to both your Mulank and Bhagyank.', neutral: 'Neutral: friendly to only one of your core numbers.', challenging: 'Challenging: not listed as a friend of either core number.' };
+const FIT_TONE = { supportive: 'text-good', neutral: 'text-saffron', challenging: 'text-bad' };
+
+export function Tools({ d }: { d: Numerology }) {
+  const [raw, setRaw] = useState('');
+  const [other, setOther] = useState({ name: '', day: 1, month: 1, year: 1996 });
+  const tool = numberTool(raw);
+  const chal = d.chaldean.value, nameFit = fitFor(chal, d.mulank, d.bhagyank);
+  const rows = letterTable(d.input.name);
+  const otherInput = { ...other, gender: '' as const };
+  const otherOk = !Object.keys(validateNumero(otherInput)).length;
+  const o = otherOk ? numerology(otherInput, d.now) : null;
+  const pairs: [string, number, number][] = o ? [['Mulank with Mulank', d.mulank, o.mulank], ['Bhagyank with Bhagyank', d.bhagyank, o.bhagyank], ['Your Mulank with their Bhagyank', d.mulank, o.bhagyank], ['Your Bhagyank with their Mulank', d.bhagyank, o.mulank]] : [];
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  return (
+    <div className="space-y-6">
+      <section className="reveal card avoid-break p-5">
+        <h3 className="h3">Letter values in your name</h3>
+        <p className="mt-1 text-sm text-muted">Pythagorean values drive Expression, Soul Urge and Personality. Chaldean values drive the name number used in Indian numerology.</p>
+        <div className="mt-3 space-y-4 overflow-x-auto">
+          {rows.map((r) => (
+            <table key={r.part} className="data">
+              <caption className="pb-1 text-left font-bold">{r.part}</caption>
+              <thead><tr><th>Letter</th>{r.letters.map((l, i) => <th key={i} className="nums text-center">{l.c}</th>)}<th>Total</th></tr></thead>
+              <tbody>
+                <tr><td className="font-bold">Pythagorean</td>{r.letters.map((l, i) => <td key={i} className="nums text-center">{l.pyth}</td>)}<td className="nums font-bold">{r.pythTotal} → {((r.pythTotal - 1) % 9) + 1}</td></tr>
+                <tr><td className="font-bold">Chaldean</td>{r.letters.map((l, i) => <td key={i} className="nums text-center">{l.chaldean}</td>)}<td className="nums font-bold">{r.chaldeanTotal} → {((r.chaldeanTotal - 1) % 9) + 1}</td></tr>
+              </tbody>
+            </table>
+          ))}
+        </div>
+        <p className={`mt-3 text-sm font-bold ${FIT_TONE[nameFit]}`}>Name number {chal} ({d.chaldean.compound}): {FIT_TEXT[nameFit]}</p>
+      </section>
+
+      <section className="reveal card avoid-break no-print p-5">
+        <h3 className="h3">Mobile, house or vehicle number</h3>
+        <label className="label mt-3" htmlFor="num-tool">Type a number (letters on a number plate are allowed)</label>
+        <input id="num-tool" className="field nums max-w-sm" value={raw} maxLength={20} onChange={(e) => setRaw(e.target.value)} placeholder="e.g. 98765 43210" />
+        {tool && (() => { const fit = fitFor(tool.value, d.mulank, d.bhagyank); return (
+          <p className="mt-3"><span className="nums text-lg font-bold">{tool.chars}: total {tool.total}, number {tool.value}</span> <span className="text-muted">({profile(tool.value).title})</span><span className={`block text-sm font-bold ${FIT_TONE[fit]}`}>{FIT_TEXT[fit]}</span></p>
+        ); })()}
+      </section>
+
+      <section className="reveal card avoid-break no-print p-5">
+        <h3 className="h3">Compatibility with another person</h3>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div><label className="label" htmlFor="o-name">Their name</label><input id="o-name" className="field" value={other.name} maxLength={80} onChange={(e) => setOther({ ...other, name: e.target.value })} /></div>
+          <div className="grid grid-cols-[1fr_1.6fr_1.2fr] items-end gap-2">
+            <select aria-label="Their birth day" className="field nums" value={other.day} onChange={(e) => setOther({ ...other, day: +e.target.value })}>{days.map((x) => <option key={x}>{x}</option>)}</select>
+            <select aria-label="Their birth month" className="field" value={other.month} onChange={(e) => setOther({ ...other, month: +e.target.value })}>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>
+            <select aria-label="Their birth year" className="field nums" value={other.year} onChange={(e) => setOther({ ...other, year: +e.target.value })}>{Array.from({ length: 128 }, (_, i) => 1900 + i).map((y) => <option key={y}>{y}</option>)}</select>
+          </div>
+        </div>
+        {o ? (
+          <table className="data mt-4">
+            <thead><tr><th>Pair</th><th>Numbers</th><th>Result</th></tr></thead>
+            <tbody>{pairs.map(([k, x, y]) => { const c = compatibility(x, y); return <tr key={k}><td className="font-bold">{k}</td><td className="nums">{x} and {y}</td><td><strong>{c.label}.</strong> {c.text}</td></tr>; })}</tbody>
+          </table>
+        ) : <p className="mt-3 text-sm text-muted">Choose a valid date to compare.</p>}
+        <p className="mt-2 text-xs text-muted">Based on the traditional friendly-number lists. It points to ease or effort, not to whether a relationship will work.</p>
       </section>
     </div>
   );

@@ -26,6 +26,8 @@ Needs Node 20.19+ or 22.12+.
 | `src/print/` | Printed Kundli and Numerology reports |
 | `src/persist.ts` | Saves inputs, mode, tab and scroll in the browser so the app reopens where it was left |
 | `src/forms.ts` | Enter-to-submit without native forms (sandboxed viewers block form submission) |
+| `src/janam/`, `src/engine/janam*.ts` | Janam Kundli: divisional charts, Dasha table, Ashtakavarga, yogas, transits |
+| `android/` | Capacitor Android project, see ANDROID.md |
 
 ## Conventions used
 

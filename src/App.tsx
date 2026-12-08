@@ -5,7 +5,7 @@ import { numerology, type NumeroInput, type Numerology } from './numerology/engi
 import KundliReport from './print/KundliReport';
 import NumeroReport from './print/NumeroReport';
 import Mandala from './components/Mandala';
-import { Moon, Sun, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
+import { Moon, Sun, Orbit, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
@@ -16,12 +16,14 @@ import { HeroSky, Intro, Marquee, Petals, Tilt, ToTop, Words } from './component
 import Showcase from './components/Showcase';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
 import { match } from './engine/ashtakoot';
-import { summaryText, type Result } from './report';
+import { summaryText, type Person, type Result } from './report';
 import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
 import { reducedMotion, useAmbientMotion } from './motion';
 import Logo from './components/Logo';
 import Radar from './components/Radar';
+import JanamView from './janam/JanamView';
+import JanamReport from './print/JanamReport';
 import { loadSaved, useResume } from './persist';
 import { onEnter } from './forms';
 import { validateNumero } from './numerology/engine';
@@ -34,13 +36,13 @@ function calculate(a: BirthInput, b: BirthInput): Result {
   return { a: { input: a, chart: ca }, b: { input: b, chart: cb }, match: match(ca, cb), now: new Date() };
 }
 
-type Mode = 'kundli' | 'numero';
+type Mode = 'kundli' | 'janam' | 'numero';
 const emptyNumero: NumeroInput = { name: '', day: 1, month: 1, year: 1996, gender: '' };
 const sampleNumero: NumeroInput = { name: 'Ananya Sharma', day: 14, month: 3, year: 1996, gender: 'female' };
 
 interface Saved {
   mode: Mode; a: BirthInput; b: BirthInput; calculated: boolean; tab: Tab; openKootas: string[]; still: boolean;
-  nInput: NumeroInput; revealed: boolean; nTab: string; dark: boolean;
+  nInput: NumeroInput; revealed: boolean; nTab: string; dark: boolean; j: BirthInput; jCalc: boolean; jTab: string;
 }
 
 const isValid = (p: BirthInput) => !Object.keys(validateInput(p)).length;
@@ -53,15 +55,18 @@ function restore() {
   const nInput = { ...emptyNumero, ...s.nInput };
   let result: Result | null = null;
   let nResult: Numerology | null = null;
+  const j = { ...emptyPerson('Janam Kundli'), ...s.j };
+  let jResult: Person | null = null;
   try {
     if (s.calculated && isValid(a) && isValid(b)) result = calculate(a, b);
+    if (s.jCalc && isValid(j)) jResult = { input: j, chart: computeChart(j) };
     if (s.revealed && !Object.keys(validateNumero(nInput)).length) nResult = numerology(nInput);
   } catch { /* saved data from an older version: start without a result */ }
-  const mode: Mode = s.mode === 'numero' ? 'numero' : 'kundli';
+  const mode: Mode = s.mode === 'numero' || s.mode === 'janam' ? s.mode : 'kundli';
   document.documentElement.dataset.mode = mode;
   document.documentElement.dataset.theme = s.dark ? 'dark' : 'light';
   const tab: Tab = TABS.some(([k]) => k === s.tab) ? s.tab! : 'koota';
-  return { a, b, nInput, result, nResult, mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, dark: !!s.dark, nTab: s.nTab ?? 'core', returning: !!s.mode };
+  return { a, b, nInput, result, nResult, j, jResult, jTab: s.jTab ?? 'overview', mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, dark: !!s.dark, nTab: s.nTab ?? 'core', returning: !!s.mode };
 }
 
 export default function App() {
@@ -84,10 +89,17 @@ export default function App() {
   const [nResult, setNResult] = useState<Numerology | null>(saved.nResult);
   const [nTab, setNTab] = useState(saved.nTab);
   const [dark, setDark] = useState(saved.dark);
+  const [j, setJ] = useState(saved.j);
+  const [jResult, setJResult] = useState<Person | null>(saved.jResult);
+  const [jTab, setJTab] = useState(saved.jTab);
+  const [jTick, setJTick] = useState(0);
+  const editJ = (v: BirthInput) => { setJ(v); setJResult(null); };
+  const genJ = (v: BirthInput) => { setJResult({ input: v, chart: computeChart(v) }); setJTab('overview'); setJTick((n) => n + 1); };
+  const sampleJ = () => { setJ(SAMPLE_A); genJ(SAMPLE_A); };
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
   const [nTick, setNTick] = useState(0);
   const reveal = (v: NumeroInput) => { setNResult(numerology(v)); setNTab('core'); setNTick((n) => n + 1); };
-  useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab, dark });
+  useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab, dark, j, jCalc: !!jResult, jTab });
   const editNumero = (v: NumeroInput) => { setNInput(v); setNResult(null); };
   const sampleN = () => { setNInput(sampleNumero); reveal(sampleNumero); };
 
@@ -136,6 +148,8 @@ export default function App() {
 
   /** Some embedded viewers block printing without any error, so say what to do. */
   const print = () => {
+    const native = (window as unknown as { AndroidPrint?: { print: () => void } }).AndroidPrint;
+    if (native) { native.print(); return; }
     let started = false;
     window.addEventListener('beforeprint', () => { started = true; }, { once: true });
     window.print();
@@ -159,23 +173,23 @@ export default function App() {
       {!saved.returning && <Intro />}
       <ToTop />
       <header className="glass-bar no-print sticky top-0 z-30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:flex-nowrap sm:py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Logo className="size-11 shrink-0" />
-            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : 'Ank Jyotish'}</span>
+            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
           </a>
-          <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : 'Pythagorean · Chaldean · Lo Shu'}</span>
-          <div className="ml-auto flex items-center gap-1 sm:gap-3">
-          <nav className="flex gap-1 max-sm:gap-0" aria-label="Quick actions">
+          <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 · Dasha · Ashtakavarga' : 'Pythagorean · Chaldean · Lo Shu'}</span>
+          <div className="ml-auto flex items-center gap-1 max-sm:contents sm:gap-3">
+          <nav className="flex gap-1 max-sm:order-last max-sm:w-full max-sm:justify-between max-sm:gap-0" aria-label="Quick actions">
             <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
-            <button className="nav-btn max-[359px]:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
-            <button className="nav-btn" onClick={mode === 'kundli' ? sample : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
-            <button className="nav-btn" onClick={mode === 'kundli' ? reset : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
-            <button className="nav-btn" disabled={mode === 'kundli' ? !result : !nResult} onClick={print} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
+            <button className="nav-btn" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
+            <button className="nav-btn" onClick={mode === 'kundli' ? sample : mode === 'janam' ? sampleJ : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
+            <button className="nav-btn" onClick={mode === 'kundli' ? reset : mode === 'janam' ? () => editJ(emptyPerson('Janam Kundli')) : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
+            <button className="nav-btn" disabled={!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult)} onClick={print} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
           </nav>
-          <div role="group" aria-label="Choose experience" className="mode-switch relative grid grid-cols-2 rounded-full border border-hair bg-surface p-1">
-            <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: mode === 'numero' ? 'translateX(100%)' : 'none' }} />
-            {([['kundli', 'Kundli', Heart], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
+          <div role="group" aria-label="Choose experience" className="mode-switch relative ml-auto grid grid-cols-3 rounded-full border border-hair bg-surface p-1">
+            <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(33.333%-3px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: `translateX(${['kundli', 'janam', 'numero'].indexOf(mode) * 100}%)` }} />
+            {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
               <button key={key} aria-pressed={mode === key} aria-label={label} onClick={(e) => switchMode(key, e)} className={`relative z-10 flex min-h-10 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${mode === key ? 'text-void' : 'text-muted hover:text-ink'}`}>
                 <Icon aria-hidden className="size-4" /><span className="max-md:hidden">{label}</span>
               </button>
@@ -212,7 +226,7 @@ export default function App() {
       <Showcase />
 
       <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-12">
-        <div ref={formRef} role="form" aria-label="Birth details" onKeyDown={onEnter(submit)} className="no-print scroll-mt-20">
+        <div ref={formRef} role="form" aria-label="Birth details" onKeyDown={onEnter(submit)} className="no-print scroll-mt-28">
           <h2 className="reveal h2">Birth details</h2>
           <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded. Entries are saved only on this device; Reset clears them.</p>
           <div className="reveal glow-border glass z-10 grid divide-hair rounded-2xl shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
@@ -224,7 +238,7 @@ export default function App() {
           </div>
         </div>
 
-        <div ref={resultsRef} className="scroll-mt-20">
+        <div ref={resultsRef} className="scroll-mt-28">
           {result && (
             <div key={result.now.getTime()} className="mt-14 print:mt-0">
               {result.match.total >= 18 && <Petals />}
@@ -261,6 +275,12 @@ export default function App() {
       </main>
       </div>
 
+      {mode === 'janam' && (
+        <div className="no-print">
+          <JanamView input={j} onChange={editJ} result={jResult} now={new Date()} onSubmit={() => genJ(j)} onSample={sampleJ} onPrint={print} tab={jTab} onTab={setJTab} scrollTick={jTick} />
+        </div>
+      )}
+
       {mode === 'numero' && (
         <div className="no-print">
           <NumerologyView input={nInput} onChange={editNumero} result={nResult} onSubmit={() => reveal(nInput)} onSample={sampleN} onPrint={print} tab={nTab} onTab={setNTab} scrollTick={nTick} />
@@ -268,12 +288,13 @@ export default function App() {
       )}
 
       {mode === 'kundli' && result && <KundliReport result={result} />}
+      {mode === 'janam' && jResult && <JanamReport p={jResult} now={new Date()} />}
       {mode === 'numero' && nResult && <NumeroReport data={nResult} />}
-      {!(mode === 'kundli' ? result : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
+      {!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
 
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
-          <span className="text-base font-bold text-ink">{mode === 'kundli' ? 'Kundli Milan' : 'Ank Jyotish'}</span>
+          <span className="text-base font-bold text-ink">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
           <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
           <span>Place data © <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
         </div>

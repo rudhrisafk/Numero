@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Printer } from 'lucide-react';
+import PersonForm from '../components/PersonForm';
+import Mandala from '../components/Mandala';
+import { Words } from '../components/Effects';
+import { onEnter } from '../forms';
+import { reducedMotion } from '../motion';
+import { validateInput } from '../engine/astroEngine';
+import { SIGNS, NAKSHATRAS } from '../engine/ashtakootData';
+import type { BirthInput } from '../engine/types';
+import type { Person } from '../report';
+import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
+
+export const JANAM_TABS = [['overview', 'Overview'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
+const VIEW = { overview: Overview, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
+
+interface Props { input: BirthInput; onChange: (v: BirthInput) => void; result: Person | null; now: Date; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
+
+export default function JanamView({ input, onChange, result, now, onSubmit, onSample, onPrint, tab, onTab, scrollTick }: Props) {
+  const [showErrors, setShowErrors] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useRef(scrollTick);
+  useEffect(() => {
+    if (scrollTick === seen.current) return;
+    seen.current = scrollTick;
+    ref.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [scrollTick]);
+  const submit = () => { setShowErrors(true); if (!Object.keys(validateInput(input)).length) onSubmit(); };
+  const Section = VIEW[(tab in VIEW ? tab : 'overview') as keyof typeof VIEW];
+
+  return (
+    <div>
+      <div className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0"><span className="aurora aurora-a loop" /><span className="aurora aurora-b loop" /></div>
+        <Mandala className="absolute -left-48 -top-40 size-[620px] text-gold opacity-20 max-md:opacity-[.07]" />
+        <div className="relative mx-auto max-w-6xl px-4 py-12 md:py-16">
+          <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
+            <Words text="One birth chart." />
+            <Words text="Every detail" from={3} />
+            <span className="block"><Words text="an astrologer needs." from={5} className="gradient-text" /></span>
+          </h1>
+          <p className="rise mt-5 max-w-[56ch] text-base leading-7 text-muted">Divisional charts D1 to D60, full Vimshottari table, Ashtakavarga, yogas, doshas, houses, transits, Sade Sati and remedies, from real Lahiri positions.</p>
+          <button className="btn mt-6" onClick={onSample}>View a sample chart</button>
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
+        <div role="form" aria-label="Janam Kundli details" onKeyDown={onEnter(submit)} className="reveal glow-border glass rounded-2xl">
+          <PersonForm who="J" value={input} onChange={onChange} showErrors={showErrors} />
+          <div className="flex justify-end px-5 pb-6 sm:px-8"><button type="button" onClick={submit} className="btn btn-primary btn-lg w-full sm:w-auto">Generate Janam Kundli<ArrowRight aria-hidden className="arrow size-4" /></button></div>
+        </div>
+        <div ref={ref} className="scroll-mt-28">
+          {result && (
+            <div key={result.chart.utc.getTime() + now.getTime()} className="mt-12">
+              <header className="inverse card glow-border flex flex-wrap items-center justify-between gap-5 p-6 md:p-10">
+                <div>
+                  <p className="text-sm font-bold text-gold">Janam Kundli</p>
+                  <h2 className="mt-1 break-words text-3xl font-extrabold tracking-tight md:text-5xl">{result.input.name}</h2>
+                  <p className="mt-2 text-muted">Lagna {SIGNS[result.chart.asc.sign]} · Rashi {SIGNS[result.chart.planets.Mo.sign]} · {NAKSHATRAS[result.chart.planets.Mo.nakshatra]} pada {result.chart.planets.Mo.pada}</p>
+                </div>
+                <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Report</button>
+              </header>
+              <div role="tablist" aria-label="Janam Kundli sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">
+                {JANAM_TABS.map(([key, label]) => (
+                  <button key={key} role="tab" id={`jt-${key}`} aria-controls="j-panel" aria-selected={tab === key} onClick={() => onTab(key)}
+                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{label}</button>
+                ))}
+              </div>
+              <div id="j-panel" role="tabpanel" aria-labelledby={`jt-${tab}`} className="panel mt-6"><Section p={result} now={now} /></div>
+              <p className="mt-8 text-xs leading-relaxed text-muted">Astrology is a traditional belief system for reflection. Rules differ between schools; consult a qualified astrologer before major decisions. Nothing here is medical, legal or financial advice.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

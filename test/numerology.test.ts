@@ -32,3 +32,19 @@ for (let t = Date.UTC(1900, 0, 1); t < Date.UTC(2027, 0, 1); t += 86400000 * 11)
   for (const f of [...r.forecast, ...r.months]) assert.ok(YEARS[f.number]);
 }
 console.log('All numerology tests passed.');
+
+import { birthExtras, compatibility, fitFor, letterTable, numberTool } from '../src/numerology/extras';
+const bx = birthExtras({ name: 'x', day: 14, month: 3, year: 1996, gender: '' });
+assert.equal(bx.weekday, 'Thursday'); assert.equal(bx.westernSign, 'Pisces');
+assert.equal(birthExtras({ name: 'x', day: 20, month: 3, year: 2000, gender: '' }).westernSign, 'Pisces');
+assert.equal(birthExtras({ name: 'x', day: 21, month: 3, year: 2000, gender: '' }).westernSign, 'Aries');
+assert.equal(birthExtras({ name: 'x', day: 5, month: 1, year: 2000, gender: '' }).westernSign, 'Capricorn');
+assert.equal(birthExtras({ name: 'x', day: 25, month: 12, year: 2000, gender: '' }).westernSign, 'Capricorn');
+assert.equal(birthExtras({ name: 'x', day: 22, month: 12, year: 2000, gender: '' }).westernSign, 'Capricorn');
+assert.equal(birthExtras({ name: 'x', day: 21, month: 12, year: 2000, gender: '' }).westernSign, 'Sagittarius');
+assert.equal(numberTool('98765 43210')!.total, 45);
+assert.equal(numberTool('MH 12 AB 1234')!.chars, 'MH12AB1234');
+assert.equal(letterTable('Ananya Sharma')[0].pythTotal, 20);
+assert.equal(compatibility(1, 9).label, 'Harmonious');
+assert.equal(fitFor(1, 1, 3), 'supportive');
+console.log('Numerology extras passed.');

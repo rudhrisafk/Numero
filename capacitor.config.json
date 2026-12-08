@@ -1,0 +1,7 @@
+{
+  "appId": "app.kundlimilan.ankjyotish",
+  "appName": "Kundli Milan",
+  "webDir": "dist",
+  "backgroundColor": "#FBF5EA",
+  "android": { "allowMixedContent": false }
+}

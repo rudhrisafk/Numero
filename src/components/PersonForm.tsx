@@ -9,7 +9,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-interface Props { who: 'A' | 'B'; value: BirthInput; onChange: (v: BirthInput) => void; showErrors: boolean }
+interface Props { who: 'A' | 'B' | 'J'; value: BirthInput; onChange: (v: BirthInput) => void; showErrors: boolean }
 
 export default function PersonForm({ who, value, onChange, showErrors }: Props) {
   const set = (patch: Partial<BirthInput>) => onChange({ ...value, ...patch });
@@ -31,8 +31,8 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
       <header className="flex items-center gap-3 border-b border-hair pb-4">
         <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-lg font-bold text-void">{who}</span>
         <div>
-        <h2 id={id('title')} className="h3">Person {who}</h2>
-        <p className="text-sm text-muted">{who === 'A' ? 'Treated as the bride side in directional Kootas' : 'Treated as the groom side in directional Kootas'}</p>
+        <h2 id={id('title')} className="h3">{who === 'J' ? 'Birth details' : `Person ${who}`}</h2>
+        <p className="text-sm text-muted">{who === 'J' ? 'Used for every chart, dasha and transit' : who === 'A' ? 'Treated as the bride side in directional Kootas' : 'Treated as the groom side in directional Kootas'}</p>
         </div>
       </header>
 

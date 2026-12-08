@@ -4,10 +4,10 @@ import { ArrowRight, Printer } from 'lucide-react';
 import { Words } from '../components/Effects';
 import { reducedMotion } from '../motion';
 import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
-import { Core, Future, Grid, Life, Lucky } from './sections';
+import { Core, Future, Grid, Life, Lucky, Tools } from './sections';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky]] as const;
+const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky], ['tools', 'Name & tools', Tools]] as const;
 
 interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result: Numerology | null; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 
@@ -74,7 +74,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
           <div className="mt-6 flex justify-end"><button type="button" onClick={submit} className="btn btn-primary btn-lg w-full sm:w-auto">Reveal my numbers<ArrowRight aria-hidden className="arrow size-4" /></button></div>
         </div>
 
-        <div ref={resultRef} className="scroll-mt-20">
+        <div ref={resultRef} className="scroll-mt-28">
           {result && (
             <div key={result.now.getTime()} className="mt-12">
               <header className="inverse card glow-border flex flex-wrap items-center justify-between gap-5 p-6 md:p-10">
