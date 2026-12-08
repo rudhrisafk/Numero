@@ -174,6 +174,41 @@ h2.reveal[data-in] { background-size: 64px 4px; }
 @keyframes breathe { 50% { scale: 1.08; box-shadow: 0 0 0 22px rgba(81, 48, 184, .1); } }
 .still .loop { animation-play-state: paused !important; }
 
+/* Brand mark */
+.logo { border-radius: 30%; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--color-gold) 38%, transparent)); }
+.logo-petals { transform-origin: 32px 32px; transition: transform .9s cubic-bezier(.2,.9,.25,1.3); }
+a:hover .logo-petals { transform: rotate(135deg); }
+.intro-logo { animation: logo-in .9s cubic-bezier(.2,.9,.25,1.4) both; }
+.intro-logo .logo-petals { animation: logo-spin 1.2s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes logo-in { from { opacity: 0; scale: .4; rotate: -30deg; } }
+@keyframes logo-spin { from { transform: rotate(-180deg) scale(.2); } }
+
+/* Glass: soft colour behind, frosted panels in front */
+@media screen {
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+    radial-gradient(40vmax 40vmax at 8% 22%, color-mix(in srgb, var(--color-gold) 17%, transparent), transparent 70%),
+    radial-gradient(36vmax 36vmax at 94% 58%, color-mix(in srgb, var(--color-saffron) 17%, transparent), transparent 70%),
+    radial-gradient(44vmax 44vmax at 38% 102%, color-mix(in srgb, var(--color-gold) 13%, transparent), transparent 70%); }
+  .card:not(.inverse), .glass, .to-top { background: color-mix(in srgb, var(--color-surface) 62%, transparent); border: 1px solid rgba(255, 255, 255, .85); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--color-hair), 0 24px 48px -30px color-mix(in srgb, var(--color-gold) 55%, transparent); }
+  .glass-bar { background: color-mix(in srgb, var(--color-void) 58%, transparent); border-bottom: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 1px 0 var(--color-hair), 0 12px 30px -24px rgba(40, 10, 40, .5); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+  .mode-switch, .btn:not(.btn-primary) { background-color: color-mix(in srgb, var(--color-surface) 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .inverse .btn:not(.btn-primary) { background-color: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .28); box-shadow: none; }
+  .field { background-color: rgba(255, 255, 255, .78); }
+}
+
+/* Press feedback */
+.nav-btn, [role=tab], .mode-switch button { position: relative; overflow: hidden; }
+.mode-switch button { z-index: 10; }
+.btn:active, .nav-btn:active:not(:disabled), [role=tab]:active { scale: .94; }
+.btn-primary:hover { translate: 0 -2px; box-shadow: 0 14px 26px -12px var(--color-gold); }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: 0; animation: ripple .65s ease-out; }
+@keyframes ripple { from { opacity: .28; transform: scale(0); } to { opacity: 0; transform: scale(1); } }
+.spark { position: fixed; z-index: 70; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; pointer-events: none; background: var(--color-saffron); animation: spark .7s cubic-bezier(.1,.7,.3,1) forwards; }
+.spark:nth-of-type(odd) { background: var(--color-gold); }
+@keyframes spark { to { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0); } }
+.card:not(.inverse).spot { transition: translate .3s ease-out; }
+.card:not(.inverse).spot:hover { translate: 0 -4px; }
+
 .print-only { display: none; }
 /* Hidden on screen only, so the printed report always contains every section. */
 @media screen { .screen-hidden { display: none; } }
@@ -205,6 +240,8 @@ h2.reveal[data-in] { background-size: 64px 4px; }
 
   .rp-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; border-bottom: 3px double #8f1d3f; padding-bottom: 10px; margin-bottom: 14px; }
   .rp-head h1 { font-size: 22px; font-weight: 800; color: #8f1d3f; letter-spacing: -.02em; }
+  .rp-brand { display: flex; align-items: center; gap: 10px; }
+  .report .rp-logo { width: 40px; height: 40px; filter: none; }
   .rp-date { text-align: right; color: var(--color-muted); }
   .rp-break { break-before: page; }
   .rp-title { font-family: var(--font-display); font-size: 15px; font-weight: 800; margin: 0 0 10px; padding: 6px 10px; background: #f6eaed; border-left: 4px solid #8f1d3f; break-after: avoid; }

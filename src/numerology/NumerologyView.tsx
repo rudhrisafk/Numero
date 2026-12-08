@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onEnter } from '../forms';
 import { ArrowRight, Printer } from 'lucide-react';
 import { Words } from '../components/Effects';
 import { reducedMotion } from '../motion';
@@ -8,17 +9,22 @@ import { Core, Future, Grid, Life, Lucky } from './sections';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky]] as const;
 
-interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result: Numerology | null; onSubmit: () => void; onSample: () => void }
+interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result: Numerology | null; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 
-export default function NumerologyView({ input, onChange, result, onSubmit, onSample }: Props) {
-  const [tab, setTab] = useState<string>('core');
+export default function NumerologyView({ input, onChange, result, onSubmit, onSample, onPrint, tab, onTab: setTab, scrollTick }: Props) {
   const [touched, setTouched] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const errors = validateNumero(input);
   const set = (patch: Partial<NumeroInput>) => onChange({ ...input, ...patch });
-  useEffect(() => { if (result) { setTab('core'); resultRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); } }, [result]);
+  // Scroll to the reading only after a new reveal, not when the page is reopened or the mode is switched.
+  const seen = useRef(scrollTick);
+  useEffect(() => {
+    if (scrollTick === seen.current) return;
+    seen.current = scrollTick;
+    resultRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [scrollTick]);
 
-  const submit = (e: FormEvent) => { e.preventDefault(); setTouched(true); if (!Object.keys(errors).length) onSubmit(); };
+  const submit = () => { setTouched(true); if (!Object.keys(errors).length) onSubmit(); };
 
   return (
     <div>
@@ -42,7 +48,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
       </div>
 
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
-        <form onSubmit={submit} noValidate className="reveal glow-border card p-5 sm:p-8">
+        <div role="form" aria-label="Numerology details" onKeyDown={onEnter(submit)} className="reveal glow-border card p-5 sm:p-8">
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label" htmlFor="n-name">Full name (as on birth records)</label>
@@ -65,8 +71,8 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
             </div>
             {errors.date && <p role="alert" className="mt-1 text-sm text-bad">{errors.date}</p>}
           </fieldset>
-          <div className="mt-6 flex justify-end"><button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto">Reveal my numbers<ArrowRight aria-hidden className="arrow size-4" /></button></div>
-        </form>
+          <div className="mt-6 flex justify-end"><button type="button" onClick={submit} className="btn btn-primary btn-lg w-full sm:w-auto">Reveal my numbers<ArrowRight aria-hidden className="arrow size-4" /></button></div>
+        </div>
 
         <div ref={resultRef} className="scroll-mt-20">
           {result && (
@@ -77,7 +83,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
                   <h2 className="mt-1 break-words text-3xl font-extrabold tracking-tight md:text-5xl">{result.input.name}</h2>
                   <p className="nums mt-2 text-muted">{result.input.day} {MONTHS[result.input.month - 1]} {result.input.year} · Mulank {result.mulank} · Bhagyank {result.lifePath}</p>
                 </div>
-                <button className="btn btn-primary" onClick={() => window.print()}><Printer aria-hidden className="size-4" />Download / Print Reading</button>
+                <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Reading</button>
               </header>
               <div role="tablist" aria-label="Numerology sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">
                 {TABS.map(([key, label]) => (

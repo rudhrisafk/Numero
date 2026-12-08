@@ -24,6 +24,8 @@ Needs Node 20.19+ or 22.12+.
 | `src/report.ts` | Synthesis, guidance, copy summary |
 | `src/numerology/` | Numerology engine, interpretation texts and screens |
 | `src/print/` | Printed Kundli and Numerology reports |
+| `src/persist.ts` | Saves inputs, mode, tab and scroll in the browser so the app reopens where it was left |
+| `src/forms.ts` | Enter-to-submit without native forms (sandboxed viewers block form submission) |
 
 ## Conventions used
 

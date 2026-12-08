@@ -2,6 +2,7 @@ import { useMemo, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { NAKSHATRAS } from '../engine/ashtakootData';
 import { reducedMotion } from '../motion';
+import Logo from './Logo';
 
 /** Slowly drifting colour fields behind the hero. */
 export function HeroSky() {
@@ -70,11 +71,7 @@ export function Petals() {
 export function Intro() {
   return (
     <div aria-hidden className="intro no-print">
-      <svg viewBox="0 0 48 48" className="size-20 text-gold" fill="none" stroke="currentColor">
-        <circle className="draw" pathLength={1} cx="24" cy="24" r="22" />
-        <path className="draw" pathLength={1} d="M24 6L42 24L24 42L6 24Z M12 12L36 36 M36 12L12 36" />
-        <circle className="pop" cx="24" cy="24" r="4" fill="currentColor" stroke="none" />
-      </svg>
+      <Logo className="intro-logo size-24" />
     </div>
   );
 }

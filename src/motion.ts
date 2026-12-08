@@ -53,13 +53,32 @@ export function useAmbientMotion() {
       el.style.setProperty('--mx', `${e.clientX - r.left}px`);
       el.style.setProperty('--my', `${e.clientY - r.top}px`);
     };
+    // Click feedback: a ripple inside the button, plus a small spark burst on main actions.
+    const add = (parent: HTMLElement, cls: string, css: Record<string, string>) => {
+      const el = document.createElement('i');
+      el.className = cls;
+      el.setAttribute('aria-hidden', 'true');
+      for (const [k, v] of Object.entries(css)) el.style.setProperty(k, v);
+      el.addEventListener('animationend', () => el.remove());
+      parent.appendChild(el);
+    };
+    const press = (e: PointerEvent) => {
+      const b = (e.target as Element).closest?.('.btn, .nav-btn, [role=tab], .mode-switch button') as HTMLButtonElement | null;
+      if (!b || b.disabled || reducedMotion()) return;
+      const r = b.getBoundingClientRect();
+      const size = Math.hypot(r.width, r.height) * 2;
+      add(b, 'ripple', { width: `${size}px`, height: `${size}px`, left: `${e.clientX - r.left - size / 2}px`, top: `${e.clientY - r.top - size / 2}px` });
+      if (!b.classList.contains('btn-primary')) return;
+      for (let i = 0; i < 12; i++) add(document.body, 'spark no-print', { left: `${e.clientX}px`, top: `${e.clientY}px`, '--a': `${i * 30}deg`, '--d': `${40 + (i % 3) * 18}px` });
+    };
     const scroll = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       document.documentElement.style.setProperty('--scroll', String(max > 0 ? scrollY / max : 0));
     };
     document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerdown', press, { passive: true });
     window.addEventListener('scroll', scroll, { passive: true });
     scroll();
-    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener('pointermove', move); window.removeEventListener('scroll', scroll); };
+    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener('pointermove', move); document.removeEventListener('pointerdown', press); window.removeEventListener('scroll', scroll); };
   }, []);
 }

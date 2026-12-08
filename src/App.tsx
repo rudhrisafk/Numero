@@ -20,6 +20,10 @@ import { summaryText, type Result } from './report';
 import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
 import { reducedMotion, useAmbientMotion } from './motion';
+import Logo from './components/Logo';
+import { loadSaved, useResume } from './persist';
+import { onEnter } from './forms';
+import { validateNumero } from './numerology/engine';
 
 const TABS = [['koota', 'Ashtakoot'], ['charts', 'Kundli Charts'], ['insights', 'Dosha & Insights']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -33,35 +37,55 @@ type Mode = 'kundli' | 'numero';
 const emptyNumero: NumeroInput = { name: '', day: 1, month: 1, year: 1996, gender: '' };
 const sampleNumero: NumeroInput = { name: 'Ananya Sharma', day: 14, month: 3, year: 1996, gender: 'female' };
 
-function Emblem() {
-  return (
-    <svg viewBox="0 0 48 48" className="emblem size-11 shrink-0 text-gold" aria-hidden fill="none" stroke="currentColor">
-      <circle cx="24" cy="24" r="22" strokeOpacity=".45" />
-      <path d="M24 6L42 24L24 42L6 24Z M12 12L36 36 M36 12L12 36" strokeOpacity=".7" />
-      <circle cx="24" cy="24" r="4" fill="currentColor" stroke="none" />
-    </svg>
-  );
+interface Saved {
+  mode: Mode; a: BirthInput; b: BirthInput; calculated: boolean; tab: Tab; openKootas: string[]; still: boolean;
+  nInput: NumeroInput; revealed: boolean; nTab: string;
+}
+
+const isValid = (p: BirthInput) => !Object.keys(validateInput(p)).length;
+
+/** Rebuilds the last session. Results are recalculated from the saved inputs, never stored. */
+function restore() {
+  const s = loadSaved<Saved>();
+  const a = { ...emptyPerson('Bride / Partner 1'), ...s.a };
+  const b = { ...emptyPerson('Groom / Partner 2'), ...s.b };
+  const nInput = { ...emptyNumero, ...s.nInput };
+  let result: Result | null = null;
+  let nResult: Numerology | null = null;
+  try {
+    if (s.calculated && isValid(a) && isValid(b)) result = calculate(a, b);
+    if (s.revealed && !Object.keys(validateNumero(nInput)).length) nResult = numerology(nInput);
+  } catch { /* saved data from an older version: start without a result */ }
+  const mode: Mode = s.mode === 'numero' ? 'numero' : 'kundli';
+  document.documentElement.dataset.mode = mode;
+  const tab: Tab = TABS.some(([k]) => k === s.tab) ? s.tab! : 'koota';
+  return { a, b, nInput, result, nResult, mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, nTab: s.nTab ?? 'core', returning: !!s.mode };
 }
 
 export default function App() {
-  const [a, setA] = useState(() => emptyPerson('Bride / Partner 1'));
-  const [b, setB] = useState(() => emptyPerson('Groom / Partner 2'));
-  const [result, setResult] = useState<Result | null>(null);
+  const [saved] = useState(restore);
+  const [a, setA] = useState(saved.a);
+  const [b, setB] = useState(saved.b);
+  const [result, setResult] = useState<Result | null>(saved.result);
   const [showErrors, setShowErrors] = useState(false);
-  const [tab, setTab] = useState<Tab>('koota');
+  const [tab, setTab] = useState<Tab>(saved.tab);
   const [toast, setToast] = useState('');
   const [fallback, setFallback] = useState('');
   const resultsRef = useRef<HTMLDivElement>(null);
   const [scrollTick, setScrollTick] = useState(0);
-  const [openKootas, setOpenKootas] = useState<string[]>([]);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [still, setStill] = useState(false);
+  const [openKootas, setOpenKootas] = useState<string[]>(saved.openKootas);
+  const formRef = useRef<HTMLDivElement>(null);
+  const [still, setStill] = useState(saved.still);
   useAmbientMotion();
-  const [mode, setMode] = useState<Mode>('kundli');
-  const [nInput, setNInput] = useState<NumeroInput>(emptyNumero);
-  const [nResult, setNResult] = useState<Numerology | null>(null);
+  const [mode, setMode] = useState<Mode>(saved.mode);
+  const [nInput, setNInput] = useState<NumeroInput>(saved.nInput);
+  const [nResult, setNResult] = useState<Numerology | null>(saved.nResult);
+  const [nTab, setNTab] = useState(saved.nTab);
+  const [nTick, setNTick] = useState(0);
+  const reveal = (v: NumeroInput) => { setNResult(numerology(v)); setNTab('core'); setNTick((n) => n + 1); };
+  useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab });
   const editNumero = (v: NumeroInput) => { setNInput(v); setNResult(null); };
-  const sampleN = () => { setNInput(sampleNumero); setNResult(numerology(sampleNumero)); };
+  const sampleN = () => { setNInput(sampleNumero); reveal(sampleNumero); };
 
   /** Swap the whole app theme with a circular wipe from the switch, where supported. */
   const switchMode = (next: Mode, e: React.MouseEvent) => {
@@ -93,8 +117,7 @@ export default function App() {
   // Any edit makes the shown report out of date, so clear it.
   const edit = (setter: (v: BirthInput) => void) => (v: BirthInput) => { setter(v); setResult(null); };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = () => {
     setShowErrors(true);
     if (Object.keys(validateInput(a)).length || Object.keys(validateInput(b)).length) {
       setToast('Please fix the highlighted fields.');
@@ -106,6 +129,14 @@ export default function App() {
 
   const sample = () => { setToast(''); setA(SAMPLE_A); setB(SAMPLE_B); setShowErrors(false); setTab('koota'); run(SAMPLE_A, SAMPLE_B); };
   const reset = () => { setToast(''); setA(emptyPerson('Bride / Partner 1')); setB(emptyPerson('Groom / Partner 2')); setResult(null); setShowErrors(false); setFallback(''); window.scrollTo({ top: 0 }); };
+
+  /** Some embedded viewers block printing without any error, so say what to do. */
+  const print = () => {
+    let started = false;
+    window.addEventListener('beforeprint', () => { started = true; }, { once: true });
+    window.print();
+    setTimeout(() => { if (!started) setToast('Printing is blocked here. Open the downloaded HTML file and print from there.'); }, 400);
+  };
 
   const copy = async () => {
     if (!result) return;
@@ -121,12 +152,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <Intro />
+      {!saved.returning && <Intro />}
       <ToTop />
-      <header className="no-print sticky top-0 z-30 border-b border-hair bg-void/85 backdrop-blur-md">
+      <header className="glass-bar no-print sticky top-0 z-30">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
-            <Emblem />
+            <Logo className="size-11 shrink-0" />
             <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : 'Ank Jyotish'}</span>
           </a>
           <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : 'Pythagorean · Chaldean · Lo Shu'}</span>
@@ -135,7 +166,7 @@ export default function App() {
             <button className="nav-btn max-[359px]:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={mode === 'kundli' ? sample : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
             <button className="nav-btn" onClick={mode === 'kundli' ? reset : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
-            <button className="nav-btn" disabled={mode === 'kundli' ? !result : !nResult} onClick={() => window.print()} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
+            <button className="nav-btn" disabled={mode === 'kundli' ? !result : !nResult} onClick={print} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
           </nav>
           <div role="group" aria-label="Choose experience" className="mode-switch relative grid grid-cols-2 rounded-full border border-hair bg-surface p-1">
             <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: mode === 'numero' ? 'translateX(100%)' : 'none' }} />
@@ -176,23 +207,23 @@ export default function App() {
       <Showcase />
 
       <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-12">
-        <form ref={formRef} onSubmit={submit} noValidate className="no-print scroll-mt-20">
+        <div ref={formRef} role="form" aria-label="Birth details" onKeyDown={onEnter(submit)} className="no-print scroll-mt-20">
           <h2 className="reveal h2">Birth details</h2>
-          <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded or stored.</p>
-          <div className="reveal glow-border grid divide-hair rounded-2xl border border-hair bg-surface shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
+          <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded. Entries are saved only on this device; Reset clears them.</p>
+          <div className="reveal glow-border glass z-10 grid divide-hair rounded-2xl shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
             <PersonForm who="A" value={a} onChange={edit(setA)} showErrors={showErrors} />
             <PersonForm who="B" value={b} onChange={edit(setB)} showErrors={showErrors} />
           </div>
           <div className="mt-6 flex justify-end">
-            <button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto">Calculate Guna Milan<ArrowRight aria-hidden className="arrow size-4" /></button>
+            <button type="button" onClick={submit} className="btn btn-primary btn-lg w-full sm:w-auto">Calculate Guna Milan<ArrowRight aria-hidden className="arrow size-4" /></button>
           </div>
-        </form>
+        </div>
 
         <div ref={resultsRef} className="scroll-mt-20">
           {result && (
             <div key={result.now.getTime()} className="mt-14 print:mt-0">
               {result.match.total >= 18 && <Petals />}
-              <Hero result={result} onCopy={copy} onPick={pickKoota} />
+              <Hero result={result} onCopy={copy} onPick={pickKoota} onPrint={print} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
 
               <div role="tablist" aria-label="Report sections" className="no-print relative mt-10 flex border-b border-hair sm:w-fit sm:min-w-[30rem]">
@@ -223,7 +254,7 @@ export default function App() {
 
       {mode === 'numero' && (
         <div className="no-print">
-          <NumerologyView input={nInput} onChange={editNumero} result={nResult} onSubmit={() => setNResult(numerology(nInput))} onSample={sampleN} />
+          <NumerologyView input={nInput} onChange={editNumero} result={nResult} onSubmit={() => reveal(nInput)} onSample={sampleN} onPrint={print} tab={nTab} onTab={setNTab} scrollTick={nTick} />
         </div>
       )}
 

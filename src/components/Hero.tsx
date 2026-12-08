@@ -73,7 +73,7 @@ function Snapshot({ result }: { result: Result }) {
   );
 }
 
-export default function Hero({ result, onCopy, onPick }: { result: Result; onCopy: () => void; onPick: (key: string) => void }) {
+export default function Hero({ result, onCopy, onPick, onPrint }: { onPrint: () => void;  result: Result; onCopy: () => void; onPick: (key: string) => void }) {
   const { match } = result;
   const s = synthesis(result);
   return (
@@ -91,7 +91,7 @@ export default function Hero({ result, onCopy, onPick }: { result: Result; onCop
           </h2>
           <p className="rise mt-5 max-w-[62ch] leading-7 text-muted print:!mt-2 print:!leading-5" style={{ animationDelay: '.2s' }}>{s.summary}</p>
           <div className="no-print mt-6 flex flex-wrap gap-3">
-            <button className="btn btn-primary" onClick={() => window.print()}><Printer aria-hidden className="size-4" />Download / Print Report</button>
+            <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Report</button>
             <button className="btn" onClick={onCopy}><Copy aria-hidden className="size-4" />Copy Formatted Summary</button>
           </div>
         </div>
