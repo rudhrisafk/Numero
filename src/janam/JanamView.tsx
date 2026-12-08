@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Printer, Orbit, Hourglass, Grid3x3, Home, Sparkles, Compass, Moon, Gem } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
-import SkyWheel from '../components/SkyWheel';
+import Chakra from '../components/Chakra';
 import PersonForm from '../components/PersonForm';
 import Mandala from '../components/Mandala';
 import { Marquee, Tilt, Words } from '../components/Effects';
@@ -14,6 +14,8 @@ import type { BirthInput } from '../engine/types';
 import type { Person } from '../report';
 import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
 
+const ZODIAC = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => g + '\uFE0E');
+const GRAHAS = ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'];
 const MARQUEE_EXTRA = ['Vimshottari', 'Ashtakavarga', 'Navamsa', 'Gochar', 'Yogas', 'Panchang'] as const;
 export const JANAM_TABS = [['overview', 'Overview'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
 const VIEW = { overview: Overview, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
@@ -47,7 +49,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
           <p className="rise mt-5 max-w-[56ch] text-base leading-7 text-muted">Divisional charts D1 to D60, full Vimshottari table, Ashtakavarga, yogas, doshas, houses, transits, Sade Sati and remedies, from real Lahiri positions.</p>
           <button className="btn mt-6" onClick={onSample}>View a sample chart</button>
           </div>
-          <div className="float loop mx-auto w-full max-w-[460px] max-md:hidden"><Tilt><SkyWheel /></Tilt></div>
+          <div className="mx-auto w-full max-w-[460px] max-md:max-w-[300px]"><Tilt><Chakra label="Rotating zodiac chakra" outer={ZODIAC} inner={GRAHAS} core={result ? SIGNS[result.chart.asc.sign].slice(0, 3) : 'Om'} sub={result ? 'LAGNA' : 'JANAM'} /></Tilt></div>
         </div>
       </div>
       <Marquee items={[...SIGNS, ...MARQUEE_EXTRA]} />

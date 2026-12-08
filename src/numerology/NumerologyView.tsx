@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { onEnter } from '../forms';
 import { ArrowRight, Printer, Grid3x3, Hash, CalendarRange, Sparkles, Mountain, Phone, Clover, Compass } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
-import { Marquee, Words } from '../components/Effects';
+import { Marquee, Tilt, Words } from '../components/Effects';
+import Chakra from '../components/Chakra';
 import { reducedMotion } from '../motion';
 import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
 import { Core, Future, Grid, Life, Lucky, Tools } from './sections';
 
 const MARQUEE = ['1 Sun', '2 Moon', '3 Jupiter', '4 Rahu', '5 Mercury', '6 Venus', '7 Ketu', '8 Saturn', '9 Mars', 'Lo Shu', 'Mulank', 'Bhagyank', 'Pinnacle', 'Kua'] as const;
+const OUTER = ['Sun', 'Moon', 'Jupiter', 'Rahu', 'Mercury', 'Venus', 'Ketu', 'Saturn', 'Mars'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky], ['tools', 'Name & tools', Tools]] as const;
 
@@ -42,10 +44,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
             <p className="rise mt-5 max-w-[46ch] text-base leading-7 text-muted">Lo Shu grid, core numbers, love, money, career and a nine-year road map.</p>
             <button className="btn mt-6" onClick={onSample}>View a sample reading</button>
           </div>
-          <div aria-hidden className="orbit mx-auto hidden md:block">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className="orbit-num loop" style={{ ['--i' as string]: n }}><b className="loop">{n}</b></span>)}
-            <span className="orbit-core loop">{result ? result.lifePath : '9'}</span>
-          </div>
+          <div className="mx-auto w-full max-w-[460px] max-md:max-w-[300px]"><Tilt><Chakra label="Rotating numerology chakra" outer={OUTER} inner={['1', '2', '3', '4', '5', '6', '7', '8', '9']} core={String(result ? result.lifePath : 9)} sub={result ? 'LIFE PATH' : 'ANK'} /></Tilt></div>
         </div>
       </div>
 

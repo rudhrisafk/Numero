@@ -434,3 +434,25 @@ input, select, textarea { font-size: 16px; }
   html[data-mode] body::before, html[data-mode] body::after, html[data-mode] .card.inverse::after, html[data-mode] .panel, html[data-mode] .panel * { animation: none !important; }
 }
 html.still body::before, html.still body::after, html.still .card.inverse::after { animation-play-state: paused !important; }
+
+/* Rotating chakra (Janam + Numerology heroes) */
+.chakra { max-width: 460px; overflow: visible; }
+.ck-halo { fill: color-mix(in srgb, var(--color-gold) 9%, transparent); stroke: none; animation: breathe-soft 5s ease-in-out infinite; transform-origin: 260px 260px; }
+@keyframes breathe-soft { 50% { transform: scale(1.04); opacity: .7; } }
+.ck-line { fill: none; stroke: var(--color-gold); stroke-opacity: .45; stroke-width: 1.2; }
+.ck-dash { stroke-dasharray: 3 9; stroke-width: 2; stroke-opacity: .6; }
+.ck-tick { stroke: var(--color-gold); stroke-opacity: .5; stroke-width: 1.2; }
+.ck-glyph { font: 700 26px var(--font-display); fill: var(--color-gold); font-variant-emoji: text; }
+.ck-bead { fill: var(--color-surface); stroke: var(--color-gold); stroke-opacity: .7; stroke-width: 1.5; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--color-gold) 40%, transparent)); }
+.ck-num { font: 800 18px var(--font-display); fill: var(--color-ink); }
+.ck-core-text { font: 800 44px var(--font-display); fill: var(--color-void); }
+.ck-sub { font: 700 13px var(--font-sans); fill: var(--color-void); fill-opacity: .85; letter-spacing: .08em; }
+.ck-spin-a, .ck-spin-b, .ck-core { transform-origin: 260px 260px; transform-box: view-box; }
+.ck-spin-a { animation: spin 70s linear infinite; }
+.ck-spin-b { animation: spin 46s linear infinite reverse; }
+.ck-core { animation: core-pulse 3.2s ease-in-out infinite; }
+@keyframes core-pulse { 50% { transform: scale(1.07); } }
+.chakra:hover .ck-spin-a { animation-duration: 18s; }
+.chakra:hover .ck-spin-b { animation-duration: 12s; }
+@media (prefers-reduced-motion: reduce) { .ck-spin-a, .ck-spin-b, .ck-core, .ck-halo { animation: none; } }
+html.still .ck-spin-a, html.still .ck-spin-b, html.still .ck-core, html.still .ck-halo { animation-play-state: paused; }
