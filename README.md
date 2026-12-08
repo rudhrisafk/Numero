@@ -9,7 +9,7 @@ Vedic Kundli matching with Ashtakoot Guna Milan (React, TypeScript, Tailwind, Lu
     npm run build    # type check + single-file build in dist/index.html
     npm test         # engine tests
 
-Needs Node 20.19+ or 22.12+.
+Needs Node.js 22.12+ (Node.js 24 LTS is also supported).
 
 ## Files
 

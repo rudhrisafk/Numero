@@ -1,7 +1,8 @@
-{
+﻿{
   "appId": "app.kundlimilan.ankjyotish",
-  "appName": "Kundli Milan",
+  "appName": "COSMORA",
   "webDir": "dist",
   "backgroundColor": "#FBF5EA",
   "android": { "allowMixedContent": false }
 }
+
