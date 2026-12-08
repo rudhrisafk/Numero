@@ -10,12 +10,12 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
 
   return (
     <div className="space-y-10">
-      <h2 className="h2">Ashtakoot 8-fold breakdown</h2>
+      <h2 className="reveal h2">Ashtakoot 8-fold breakdown</h2>
       <div className="border-t border-hair">
         {kootas.map((k, i) => {
           const expanded = open.includes(k.key);
           return (
-            <article key={k.key} id={`koota-${k.key}`} className="stagger avoid-break scroll-mt-24 border-b border-hair" style={{ animationDelay: `${i * 0.05}s` }}>
+            <article key={k.key} id={`koota-${k.key}`} className="reveal spot avoid-break scroll-mt-24 border-b border-hair" style={{ transitionDelay: `${(i % 4) * 0.07}s` }}>
               <button className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 px-2 py-5 print:!py-2 text-left transition-colors hover:bg-surface md:grid-cols-[1.3fr_1.4fr_9rem_5rem]" aria-expanded={expanded} aria-controls={`why-${k.key}`} onClick={() => onToggle(k.key)}>
                 <span>
                   <span className="h3 block">{k.name}</span>
@@ -47,7 +47,7 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
         })}
       </div>
 
-      <div className="card scroll-x overflow-x-auto" tabIndex={0} role="region" aria-label="Koota comparison table">
+      <div className="reveal card scroll-x overflow-x-auto" tabIndex={0} role="region" aria-label="Koota comparison table">
         <table className="data min-w-[560px] print:min-w-0">
           <thead><tr><th>Koota</th><th>Partner A</th><th>Partner B</th><th className="!text-right">Points</th></tr></thead>
           <tbody>
@@ -57,7 +57,7 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
         </table>
       </div>
 
-      <div className="card avoid-break scroll-x overflow-x-auto">
+      <div className="reveal card avoid-break scroll-x overflow-x-auto">
         <h3 className="h3 px-3 pt-3">Birth Panchang</h3>
         <table className="data">
           <thead><tr><th>Element</th><th>Partner A</th><th>Partner B</th></tr></thead>

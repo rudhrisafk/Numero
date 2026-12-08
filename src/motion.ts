@@ -34,3 +34,32 @@ export function useReveal<T extends HTMLElement>() {
   }, []);
   return ref;
 }
+
+/** One observer for the whole app: reveals `.reveal` elements and drives the pointer spotlight on `.spot`. */
+export function useAmbientMotion() {
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.setAttribute('data-in', ''); io.unobserve(e.target); }
+    }, { threshold: 0.06 });
+    const scan = () => document.querySelectorAll('.reveal:not([data-in])').forEach((el) => io.observe(el));
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    scan();
+
+    const move = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.('.spot') as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    const scroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.documentElement.style.setProperty('--scroll', String(max > 0 ? scrollY / max : 0));
+    };
+    document.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('scroll', scroll, { passive: true });
+    scroll();
+    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener('pointermove', move); window.removeEventListener('scroll', scroll); };
+  }, []);
+}

@@ -34,6 +34,12 @@ export default function SkyWheel() {
           {[252, 232, 192].map((r, i) => <circle key={r} className="draw" pathLength={1} cx={C} cy={C} r={r} strokeOpacity={i === 1 ? 0.45 : 0.22} style={{ animationDelay: `${i * 0.15}s` }} />)}
           <circle cx={C} cy={C} r={62} strokeOpacity=".16" strokeDasharray="2 5" />
         </g>
+        <defs>
+          <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="var(--color-saffron)" stopOpacity="0" /><stop offset="1" stopColor="var(--color-saffron)" stopOpacity=".8" />
+          </linearGradient>
+        </defs>
+        <g className="sweep loop"><path d={`M${C} ${C}H${C + 185}`} stroke="url(#beam)" strokeWidth="1.5" /></g>
         <g className="spin-slow" stroke="var(--color-gold)">
           {Array.from({ length: 180 }, (_, i) => {
             const [x1, y1] = at(i * 2, 252), [x2, y2] = at(i * 2, i % 5 === 0 ? 242 : 247);
@@ -64,6 +70,7 @@ export default function SkyWheel() {
             <g key={p.id} className="pop" style={{ animationDelay: `${0.6 + i * 0.09}s` }}>
               <title>{`${PLANET_NAMES[p.id]}: ${SIGNS_SA[Math.floor(p.lon / 30)]} ${Math.floor(p.lon % 30)}°`}</title>
               <line x1={x} y1={y} x2={ex} y2={ey} stroke="var(--color-gold)" strokeOpacity=".22" />
+              {moon && <circle className="ping-ring loop" cx={x} cy={y} r="15" fill="none" stroke="var(--color-saffron)" />}
               <circle cx={x} cy={y} r="15" fill={moon ? 'var(--color-gold)' : 'var(--color-raised)'} stroke="var(--color-gold)" strokeOpacity=".5" />
               <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="600" fill={moon ? 'var(--color-void)' : 'var(--color-ink)'}>{p.id}</text>
             </g>

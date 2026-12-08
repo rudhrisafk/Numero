@@ -30,4 +30,4 @@ Needs Node 20.19+ or 22.12+.
 - Partner A is the bride side and Partner B the groom side for Varna, Vashya and Gana.
 - Dosha exceptions are shown as notes; raw Koota scores are not changed.
 - Vashya, Gana and Yoni tables and Manglik rules differ between traditions. Compare with your astrologer's convention.
-- Fonts are embedded in the build (Fontsource), so they work offline.
+- Fraunces and Outfit are embedded in the build (Fontsource), so they work offline.

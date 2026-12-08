@@ -26,7 +26,7 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
   );
 
   return (
-    <section className="space-y-5 p-5 sm:p-8" aria-labelledby={id('title')}>
+    <section className="spot space-y-5 p-5 sm:p-8" aria-labelledby={id('title')}>
       <header className="flex items-end gap-4 border-b border-hair pb-4">
         <span aria-hidden className="font-display text-6xl font-medium italic leading-[0.8] text-gold">{who}</span>
         <div>

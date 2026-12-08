@@ -3,13 +3,12 @@ import ScoreGauge, { TONE } from './ScoreGauge';
 import { NAKSHATRAS, SIGNS } from '../engine/ashtakootData';
 import { manglik } from '../engine/dosha';
 import { birthLine, hasOverrides, synthesis, type Person, type Result } from '../report';
-import { useReveal } from '../motion';
 
 /** 36 cells grouped by Koota, so each Koota's weight is visible at a glance. */
 function Spectrum({ result, onPick }: { result: Result; onPick: (key: string) => void }) {
   let cell = 0;
   return (
-    <section className="avoid-break border-y border-hair py-5" aria-label="Points by Koota">
+    <section className="reveal avoid-break border-y border-hair py-5" aria-label="Points by Koota">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="h3">Where the points come from</h3>
         <p className="no-print text-xs text-muted">Select a Koota to see why</p>
@@ -44,9 +43,8 @@ function Snapshot({ result }: { result: Result }) {
     ['Lagna', (p) => `${SIGNS[p.chart.asc.sign]}${p.input.unknownTime ? ' (uncertain)' : ''}`],
     ['Gana', (p) => p.chart.panchang.gana], ['Nadi', (p) => p.chart.panchang.nadi], ['Manglik', (p) => manglik(p.chart).level],
   ];
-  const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="reveal avoid-break" aria-label="Partner snapshot">
+    <section className="reveal avoid-break" aria-label="Partner snapshot">
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="align-top">

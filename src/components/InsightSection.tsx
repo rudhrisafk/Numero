@@ -17,7 +17,7 @@ function ManglikCard({ person, who }: { person: Person; who: string }) {
   const m = manglik(person.chart);
   const mars = person.chart.planets.Ma;
   return (
-    <article className="card avoid-break space-y-3 p-4">
+    <article className="reveal spot card avoid-break space-y-3 p-4">
       <h4 className="h3">{person.input.name} <span className="text-sm text-muted">({who})</span></h4>
       <p className={`font-semibold ${m.effective ? 'text-saffron' : 'text-good'}`}>{m.level}{m.level !== 'Non-Manglik' && !m.effective && ' · cancelled'}</p>
       <p className="nums text-sm text-muted">Mars in {SIGNS[mars.sign]} {formatDegree(mars.degree)}</p>
@@ -37,7 +37,7 @@ function SynergyCard({ person, who, now }: { person: Person; who: string; now: D
   const moon = person.chart.planets.Mo.lon;
   const periods = [['At birth', dashaAt(moon, person.chart.utc, person.chart.utc)], ['Today', dashaAt(moon, person.chart.utc, now)]] as const;
   return (
-    <article className="card avoid-break space-y-3 p-4">
+    <article className="reveal spot card avoid-break space-y-3 p-4">
       <h4 className="h3">{person.input.name} <span className="text-sm text-muted">({who})</span></h4>
       <table className="data">
         <thead><tr><th>Vimshottari</th><th>Maha / Antar</th><th>Antar ends</th></tr></thead>
@@ -77,7 +77,7 @@ export default function InsightSection({ result }: { result: Result }) {
         {(['bhakoot', 'nadi'] as const).map((key) => {
           const k = koota(key), state = openDosha(result, key);
           return (
-            <article key={key} className="card avoid-break space-y-2 p-4">
+            <article key={key} className="reveal spot card avoid-break space-y-2 p-4">
               <h3 className="h3">{k.name}: <span className={state === 'active' ? 'text-saffron' : 'text-good'}>{status[state]}</span></h3>
               <p className="text-sm text-muted">{k.why}</p>
               {k.note && <p className="text-sm text-saffron">{k.note}</p>}
@@ -86,7 +86,7 @@ export default function InsightSection({ result }: { result: Result }) {
         })}
       </section>
 
-      <section className="card avoid-break space-y-3 p-4">
+      <section className="reveal spot card avoid-break space-y-3 p-4">
         <h3 className="h3">Mental &amp; emotional compatibility</h3>
         {['maitri', 'gana', 'yoni', 'tara'].map((key) => { const k = koota(key); return <Flag key={key} good={k.score >= k.max / 2}><strong>{k.name} {k.score}/{k.max}.</strong> {k.why}</Flag>; })}
         {([['Moon (emotions)', 'Mo'], ['Venus (affection)', 'Ve'], ['Jupiter (values)', 'Ju']] as const).map(([label, id]) => {
@@ -100,7 +100,7 @@ export default function InsightSection({ result }: { result: Result }) {
         <div className="grid gap-4 lg:grid-cols-2 print:grid-cols-2"><SynergyCard person={a} who="A" now={now} /><SynergyCard person={b} who="B" now={now} /></div>
       </section>
 
-      <section className="card avoid-break p-4">
+      <section className="reveal spot card avoid-break p-4">
         <h3 className="h3">Practical relationship guidance</h3>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed">{guidance(result).map((g) => <li key={g}>{g}</li>)}</ul>
       </section>

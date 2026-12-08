@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, CheckCircle2, Printer, RotateCcw, Users } from 'lucide-react';
+import { ArrowDown, ArrowRight, CheckCircle2, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
 import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
+import { HeroSky, Marquee, Petals, Tilt, Words } from './components/Effects';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
 import { match } from './engine/ashtakoot';
 import { summaryText, type Result } from './report';
 import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
-import { reducedMotion } from './motion';
+import { reducedMotion, useAmbientMotion } from './motion';
 
 const TABS = [['koota', 'Ashtakoot'], ['charts', 'Kundli Charts'], ['insights', 'Dosha & Insights']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -23,7 +24,7 @@ function calculate(a: BirthInput, b: BirthInput): Result {
 
 function Emblem() {
   return (
-    <svg viewBox="0 0 48 48" className="size-11 shrink-0 text-gold" aria-hidden fill="none" stroke="currentColor">
+    <svg viewBox="0 0 48 48" className="emblem size-11 shrink-0 text-gold" aria-hidden fill="none" stroke="currentColor">
       <circle cx="24" cy="24" r="22" strokeOpacity=".45" />
       <path d="M24 6L42 24L24 42L6 24Z M12 12L36 36 M36 12L12 36" strokeOpacity=".7" />
       <circle cx="24" cy="24" r="4" fill="currentColor" stroke="none" />
@@ -43,6 +44,9 @@ export default function App() {
   const [scrollTick, setScrollTick] = useState(0);
   const [openKootas, setOpenKootas] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
+  const [still, setStill] = useState(false);
+  useAmbientMotion();
+  useEffect(() => { document.documentElement.classList.toggle('still', still); }, [still]);
 
   const toggleKoota = (key: string) => setOpenKootas((o) => (o.includes(key) ? o.filter((x) => x !== key) : [...o, key]));
   const pickKoota = (key: string) => {
@@ -91,24 +95,27 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Emblem />
-            <span className="font-display text-2xl font-semibold leading-none max-[340px]:hidden">Kundli Milan</span>
+            <span className="whitespace-nowrap font-display text-2xl font-semibold leading-none max-sm:text-lg max-[400px]:hidden">Kundli Milan</span>
           </a>
           <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted lg:inline">Lahiri / Chitrapaksha {formatDegree(lahiriAyanamsa(new Date()))}</span>
-          <nav className="flex gap-1" aria-label="Quick actions">
+          <nav className="flex gap-1 max-sm:gap-0" aria-label="Quick actions">
+            <button className="nav-btn" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={sample} aria-label="Load Sample Couple" title="Load Sample Couple"><Users aria-hidden className="size-4" /><span className="max-md:hidden">Load Sample Couple</span></button>
             <button className="nav-btn" onClick={reset} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-md:hidden">Reset</span></button>
             <button className="nav-btn" disabled={!result} onClick={() => window.print()} aria-label="Print / Save PDF Report" title={result ? 'Print / Save PDF Report' : 'Calculate a match first'}><Printer aria-hidden className="size-4" /><span className="max-md:hidden">Print / Save PDF Report</span></button>
           </nav>
         </div>
+        <span aria-hidden className="progress absolute inset-x-0 -bottom-px h-0.5" />
       </header>
 
-      <div className="no-print starfield border-b border-hair">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
+      <div className="no-print relative">
+        <HeroSky />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
           <div>
-            <h1 className="font-display text-[clamp(2.75rem,4.9vw,3.9rem)] font-medium leading-[0.98]">
-              <span className="rise block">Two charts.</span>
-              <span className="rise block" style={{ animationDelay: '.12s' }}>Thirty-six gunas.</span>
-              <em className="rise block text-gold" style={{ animationDelay: '.24s' }}>Every point explained.</em>
+            <h1 className="font-display text-[clamp(2.3rem,4.9vw,3.9rem)] font-medium leading-[0.98]">
+              <Words text="Two charts." />
+              <Words text="Thirty-six gunas." from={2} />
+              <em className="block"><Words text="Every point explained." from={4} className="shimmer" /></em>
             </h1>
             <p className="rise mt-6 max-w-[46ch] leading-7 text-muted" style={{ animationDelay: '.36s' }}>
               Ashtakoot Guna Milan from real planetary positions, with Manglik analysis, birth charts and a report you can keep.
@@ -118,15 +125,16 @@ export default function App() {
               <button className="btn" onClick={sample}>View a sample report</button>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[500px]"><SkyWheel /></div>
+          <div className="float loop mx-auto w-full max-w-[500px]"><Tilt><SkyWheel /></Tilt></div>
         </div>
       </div>
+      <Marquee />
 
-      <main className="mx-auto max-w-6xl px-4 py-12">
+      <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-12">
         <form ref={formRef} onSubmit={submit} noValidate className="no-print scroll-mt-20">
-          <h2 className="h2">Birth details</h2>
+          <h2 className="reveal h2">Birth details</h2>
           <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded or stored.</p>
-          <div className="grid divide-hair rounded-md border border-hair bg-surface max-lg:divide-y lg:grid-cols-2 lg:divide-x">
+          <div className="reveal grid divide-hair rounded-2xl border border-hair bg-surface max-lg:divide-y lg:grid-cols-2 lg:divide-x">
             <PersonForm who="A" value={a} onChange={edit(setA)} showErrors={showErrors} />
             <PersonForm who="B" value={b} onChange={edit(setB)} showErrors={showErrors} />
           </div>
@@ -142,6 +150,7 @@ export default function App() {
                 <h1 className="font-display text-2xl font-semibold">Marriage Compatibility Report</h1>
                 <p>Ashtakoot Guna Milan · Lahiri / Chitrapaksha ayanamsa · Generated {result.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
               </header>
+              {result.match.total >= 18 && <Petals />}
               <Hero result={result} onCopy={copy} onPick={pickKoota} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
 
