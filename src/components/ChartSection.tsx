@@ -2,6 +2,7 @@ import { useState } from 'react';
 import KundliChartSVG, { type ChartStyle } from './KundliChartSVG';
 import { dignity, formatDegree, formatOffset } from '../engine/astroEngine';
 import { NAKSHATRAS, PLANET_IDS, PLANET_NAMES, SIGNS, SIGNS_SA } from '../engine/ashtakootData';
+import { vargaChart } from '../engine/janam';
 import type { Person, Result } from '../report';
 
 export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -65,6 +66,16 @@ export default function ChartSection({ result }: { result: Result }) {
         ))}
       </div>
       <p className="text-xs text-muted">Su Sun, Mo Moon, Ma Mars, Me Mercury, Ju Jupiter, Ve Venus, Sa Saturn, Ra Rahu, Ke Ketu, Asc Ascendant, (R) retrograde. Whole-sign houses; mean lunar node.</p>
+
+      <h3 className="h3">Navamsa (D9) · the marriage chart</h3>
+      <div className="grid gap-4 lg:grid-cols-2 print:grid-cols-2">
+        {people.map(([key, letter, p]) => (
+          <figure key={key} className="reveal spot card avoid-break m-0 p-4">
+            <figcaption className="mb-3"><span className="h3">{p.input.name}</span><span className="block text-xs text-muted">Partner {letter} · Navamsa D9</span></figcaption>
+            <KundliChartSVG key={`d9${style}`} chart={vargaChart(p.chart, 9)} style={style} title={`${p.input.name} Navamsa`} />
+          </figure>
+        ))}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="h3">Planetary positions</h3>

@@ -12,6 +12,7 @@ import KootaSection from './components/KootaSection';
 import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
+import { MatchOverview, Horoscopes, DashaBoth } from './components/MatchExtras';
 import { HeroSky, Intro, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
 import Showcase from './components/Showcase';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
@@ -21,14 +22,13 @@ import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
 import { reducedMotion, useAmbientMotion } from './motion';
 import Logo from './components/Logo';
-import Radar from './components/Radar';
 import JanamView from './janam/JanamView';
 import JanamReport from './print/JanamReport';
 import { loadSaved, useResume } from './persist';
 import { onEnter } from './forms';
 import { validateNumero } from './numerology/engine';
 
-const TABS = [['koota', 'Ashtakoot'], ['charts', 'Kundli Charts'], ['insights', 'Dosha & Insights']] as const;
+const TABS = [['overview', 'Overview'], ['koota', 'Ashtakoot'], ['insights', 'Dosha & Insights'], ['charts', 'Kundli Charts'], ['horo', 'Horoscopes'], ['dasha', 'Dasha']] as const;
 type Tab = (typeof TABS)[number][0];
 
 function calculate(a: BirthInput, b: BirthInput): Result {
@@ -65,7 +65,7 @@ function restore() {
   const mode: Mode = s.mode === 'numero' || s.mode === 'janam' ? s.mode : 'kundli';
   document.documentElement.dataset.mode = mode;
   document.documentElement.dataset.theme = s.dark ? 'dark' : 'light';
-  const tab: Tab = TABS.some(([k]) => k === s.tab) ? s.tab! : 'koota';
+  const tab: Tab = TABS.some(([k]) => k === s.tab) ? s.tab! : 'overview';
   return { a, b, nInput, result, nResult, j, jResult, jTab: s.jTab ?? 'overview', mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, dark: !!s.dark, nTab: s.nTab ?? 'core', returning: !!s.mode };
 }
 
@@ -252,12 +252,11 @@ export default function App() {
               <Hero result={result} onCopy={copy} onPick={pickKoota} onPrint={print} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
 
-              <div role="tablist" aria-label="Report sections" className="no-print relative mt-10 flex border-b border-hair sm:w-fit sm:min-w-[30rem]">
-                <span aria-hidden className="absolute bottom-[-1px] h-0.5 w-1/3 bg-gold transition-transform duration-300 ease-out" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
+              <div role="tablist" aria-label="Report sections" className="tab-strip no-print mt-10">
                 {TABS.map(([key, label], i) => (
                   <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls={`panel-${key}`} tabIndex={tab === key ? 0 : -1}
-                    className={`min-h-12 flex-1 basis-0 cursor-pointer px-1 text-sm font-semibold transition-colors max-sm:text-xs ${tab === key ? 'text-gold' : 'text-muted hover:text-ink'}`}
-                    onClick={() => setTab(key)}
+                    className="tab-chip"
+                    onClick={(e) => { setTab(key); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}
                     onKeyDown={(e) => {
                       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
                       if (!step) return;
@@ -267,12 +266,12 @@ export default function App() {
                     }}>{label}</button>
                 ))}
               </div>
-              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}><div className="reveal card avoid-break mb-6 grid items-center gap-4 p-5 md:grid-cols-[minmax(0,360px)_1fr]">
-            <Radar title="Koota score shape" items={result.match.kootas.map((k) => ({ label: k.name, value: k.score / k.max, note: `${k.score} of ${k.max}` }))} />
-            <div><h3 className="h3">Shape of the match</h3><p className="mt-2 text-sm text-muted">Each spoke is one Koota, scored against its own maximum. The further the shape reaches, the fuller that Koota. Tap a Koota below to read why.</p></div>
-          </div>
+              <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" className={`panel mt-8 ${tab === 'overview' ? '' : 'screen-hidden'}`}><MatchOverview result={result} /></div>
+              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}>
           <KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
               <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-8 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
+              <div id="panel-horo" role="tabpanel" aria-labelledby="tab-horo" className={`panel mt-8 ${tab === 'horo' ? '' : 'screen-hidden'}`}>{tab === 'horo' && <Horoscopes result={result} />}</div>
+              <div id="panel-dasha" role="tabpanel" aria-labelledby="tab-dasha" className={`panel mt-8 ${tab === 'dasha' ? '' : 'screen-hidden'}`}>{tab === 'dasha' && <DashaBoth result={result} />}</div>
               <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-8 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
 
               <p className="mt-8 text-xs leading-relaxed text-muted">For cultural and informational guidance. Lookup tables and cancellation rules vary between traditions; consult a qualified astrologer before major decisions. A compatibility score is not medical, legal or relationship advice.</p>
