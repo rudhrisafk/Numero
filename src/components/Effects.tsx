@@ -1,19 +1,14 @@
 import { useMemo, type PointerEvent, type ReactNode } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { NAKSHATRAS } from '../engine/ashtakootData';
 import { reducedMotion } from '../motion';
 
-/** Drifting colour fields, twinkling stars and shooting stars behind the hero. */
+/** Slowly drifting colour fields behind the hero. */
 export function HeroSky() {
-  const stars = useMemo(() => Array.from({ length: 55 }, (_, i) => ({
-    left: (i * 61.8) % 100, top: (i * 37.3 + (i % 7) * 9) % 100, size: 1 + (i % 3), delay: (i % 11) * 0.37,
-  })), []);
   return (
     <div aria-hidden className="no-print pointer-events-none absolute inset-0 overflow-hidden">
       <span className="aurora aurora-a loop" />
       <span className="aurora aurora-b loop" />
-      {stars.map((s, i) => <span key={i} className="twinkle loop" style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s` }} />)}
-      <span className="shoot loop" style={{ top: '12%', left: '55%' }} />
-      <span className="shoot loop" style={{ top: '38%', left: '18%', animationDelay: '4.5s' }} />
     </div>
   );
 }
@@ -44,11 +39,11 @@ export function Tilt({ children }: { children: ReactNode }) {
 
 export function Marquee() {
   return (
-    <div aria-hidden className="no-print marquee overflow-hidden border-y border-hair bg-surface py-3">
+    <div aria-hidden className="no-print marquee overflow-hidden border-y border-hair bg-surface py-3.5">
       <div className="marquee-track loop flex w-max">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex">
-            {NAKSHATRAS.map((n) => <span key={n} className="flex items-center gap-6 pr-6 font-display text-lg italic text-muted">{n}<span className="text-saffron">✦</span></span>)}
+            {NAKSHATRAS.map((n) => <span key={n} className="flex items-center gap-6 pr-6 text-sm font-semibold text-muted">{n}<span className="text-saffron">✦</span></span>)}
           </div>
         ))}
       </div>
@@ -68,5 +63,29 @@ export function Petals() {
         <span key={i} className="petal" style={{ left: `${p.left}%`, width: p.size, height: p.size * 1.4, background: p.color, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`, ['--drift' as string]: `${p.drift}px` }} />
       ))}
     </div>
+  );
+}
+
+/** Brief opening curtain; never blocks clicks. */
+export function Intro() {
+  return (
+    <div aria-hidden className="intro no-print">
+      <svg viewBox="0 0 48 48" className="size-20 text-gold" fill="none" stroke="currentColor">
+        <circle className="draw" pathLength={1} cx="24" cy="24" r="22" />
+        <path className="draw" pathLength={1} d="M24 6L42 24L24 42L6 24Z M12 12L36 36 M36 12L12 36" />
+        <circle className="pop" cx="24" cy="24" r="4" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+  );
+}
+
+export function ToTop() {
+  return (
+    <button className="to-top no-print" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' })}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden fill="none">
+        <circle cx="24" cy="24" r="22" stroke="var(--color-gold)" strokeWidth="2.5" pathLength={1} strokeDasharray="1" className="to-top-ring" />
+      </svg>
+      <ArrowUp aria-hidden className="size-5" />
+    </button>
   );
 }

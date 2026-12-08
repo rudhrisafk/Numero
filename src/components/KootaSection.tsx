@@ -9,14 +9,14 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
   const rows: [string, keyof Result['a']['chart']['panchang']][] = [['Tithi', 'tithi'], ['Yoga', 'yoga'], ['Karana', 'karana'], ['Varna', 'varna'], ['Vashya', 'vashya'], ['Yoni', 'yoni'], ['Gana', 'gana'], ['Nadi', 'nadi']];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <h2 className="reveal h2">Ashtakoot 8-fold breakdown</h2>
-      <div className="border-t border-hair">
+      <div className="card overflow-hidden px-2 md:px-4 [&>article:last-child]:border-b-0">
         {kootas.map((k, i) => {
           const expanded = open.includes(k.key);
           return (
             <article key={k.key} id={`koota-${k.key}`} className="reveal spot avoid-break scroll-mt-24 border-b border-hair" style={{ transitionDelay: `${(i % 4) * 0.07}s` }}>
-              <button className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 px-2 py-5 print:!py-2 text-left transition-colors hover:bg-surface md:grid-cols-[1.3fr_1.4fr_9rem_5rem]" aria-expanded={expanded} aria-controls={`why-${k.key}`} onClick={() => onToggle(k.key)}>
+              <button className="grid w-full cursor-pointer grid-cols-[1fr_auto] items-center gap-x-5 gap-y-3 px-2 py-5 print:!py-2 text-left transition-colors hover:bg-raised/50 md:grid-cols-[1.3fr_1.4fr_9rem_5rem]" aria-expanded={expanded} aria-controls={`why-${k.key}`} onClick={() => onToggle(k.key)}>
                 <span>
                   <span className="h3 block">{k.name}</span>
                   <span className="text-xs text-muted">{k.theme}</span>
@@ -29,7 +29,7 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
                   <span className="grow-right block h-full rounded-full" style={{ width: `${(k.score / k.max) * 100}%`, background: color(k) }} />
                 </span>
                 <span className="order-2 flex items-center justify-end gap-2 md:order-none">
-                  <span className="nums font-display text-3xl font-medium" style={{ color: color(k) }}>{k.score}<span className="text-base text-muted">/{k.max}</span></span>
+                  <span className="nums text-2xl font-bold" style={{ color: color(k) }}>{k.score}<span className="text-base text-muted">/{k.max}</span></span>
                   <ChevronDown aria-hidden className={`no-print size-4 text-muted transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
                 </span>
               </button>

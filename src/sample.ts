@@ -1,7 +1,7 @@
 import type { BirthInput } from './engine/types';
 
 export const emptyPerson = (tag: string): BirthInput => ({
-  name: '', tag, day: 1, month: 1, year: 1996, hour: 12, minute: 0, second: 0, meridiem: 'PM', unknownTime: false,
+  name: '', tag, day: 1, month: 1, year: 1996, hour: 12, minute: 0, meridiem: 'PM', unknownTime: false,
   place: 'Delhi, India', zone: 'Asia/Kolkata', lat: '28.6139', lon: '77.2090', tz: '5.5', tzManual: false, overrides: { points: {} },
 });
 

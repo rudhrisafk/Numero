@@ -1,5 +1,6 @@
 import { AlertCircle } from 'lucide-react';
 import CitySelect from './CitySelect';
+import { placeLabel } from '../engine/cities';
 import OverrideDrawer from './OverrideDrawer';
 import { formatOffset, resolveOffset, validateInput } from '../engine/astroEngine';
 import type { BirthInput } from '../engine/types';
@@ -27,10 +28,10 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
 
   return (
     <section className="spot space-y-5 p-5 sm:p-8" aria-labelledby={id('title')}>
-      <header className="flex items-end gap-4 border-b border-hair pb-4">
-        <span aria-hidden className="font-display text-6xl font-medium italic leading-[0.8] text-gold">{who}</span>
+      <header className="flex items-center gap-3 border-b border-hair pb-4">
+        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-lg font-bold text-void">{who}</span>
         <div>
-        <h2 id={id('title')} className="h2">Person {who}</h2>
+        <h2 id={id('title')} className="h3">Person {who}</h2>
         <p className="text-sm text-muted">{who === 'A' ? 'Treated as the bride side in directional Kootas' : 'Treated as the groom side in directional Kootas'}</p>
         </div>
       </header>
@@ -58,11 +59,10 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
       </fieldset>
 
       <fieldset>
-        <legend className="label">Time of birth (hour, minute, second)</legend>
-        <div className="grid grid-cols-4 gap-2">
+        <legend className="label">Time of birth</legend>
+        <div className="grid grid-cols-3 gap-2">
           {select('Hour', value.unknownTime ? 12 : value.hour, range(1, 12).map((h) => [h, pad(h)]), (v) => set({ hour: +v }), value.unknownTime)}
           {select('Minute', value.unknownTime ? 0 : value.minute, range(0, 59).map((m) => [m, pad(m)]), (v) => set({ minute: +v }), value.unknownTime)}
-          {select('Second', value.unknownTime ? 0 : value.second, range(0, 59).map((s) => [s, pad(s)]), (v) => set({ second: +v }), value.unknownTime)}
           {select('AM or PM', value.unknownTime ? 'PM' : value.meridiem, [['AM', 'AM'], ['PM', 'PM']], (v) => set({ meridiem: v as 'AM' | 'PM' }), value.unknownTime)}
         </div>
         <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
@@ -72,7 +72,7 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
         {value.unknownTime && <p className="text-xs leading-relaxed text-saffron">Using 12:00 PM. Lagna changes about every 2 hours, so Lagna, houses and Lagna-based Manglik results are unreliable. The Moon can also change Nakshatra during the day.</p>}
       </fieldset>
 
-      <CitySelect label="Place of birth" value={value.place} onSelect={(c) => set({ place: `${c.name}, ${c.country}`, lat: c.lat.toFixed(4), lon: c.lon.toFixed(4), zone: c.zone, tzManual: false })} />
+      <CitySelect label="Place of birth" value={value.place} onSelect={(c) => set({ place: placeLabel(c), lat: c.lat.toFixed(4), lon: c.lon.toFixed(4), zone: c.zone, tzManual: false })} />
 
       <div className="grid grid-cols-3 gap-2">
         {(['lat', 'lon'] as const).map((k) => (

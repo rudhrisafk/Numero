@@ -13,7 +13,7 @@ export const firstName = (p: Person) => p.input.name.trim().split(/\s+/)[0];
 export function birthLine(p: Person): string {
   const i = p.input;
   const pad = (n: number) => String(n).padStart(2, '0');
-  const time = i.unknownTime ? '12:00 PM (time unknown)' : `${pad(i.hour)}:${pad(i.minute)}:${pad(i.second)} ${i.meridiem}`;
+  const time = i.unknownTime ? '12:00 PM (time unknown)' : `${pad(i.hour)}:${pad(i.minute)} ${i.meridiem}`;
   const month = new Date(Date.UTC(2000, i.month - 1, 1)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
   return `${i.day} ${month} ${i.year}, ${time}, ${i.place} (${formatOffset(p.chart.offset)})`;
 }

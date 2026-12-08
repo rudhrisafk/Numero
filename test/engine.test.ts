@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ascendant, computeChart, makePosition, panchangFrom, siderealLongitude, zoneOffsetHours } from '../src/engine/astroEngine';
 import { ashtakoot, match } from '../src/engine/ashtakoot';
 import { NAKSHATRA_NADI, NAKSHATRA_YONI, YONI_MATRIX } from '../src/engine/ashtakootData';
-import { CITIES } from '../src/engine/cities';
+import { placeLabel, unpackCities } from '../src/engine/cities';
 import { dashaAt } from '../src/engine/dasha';
 import { manglik, seventhHouse } from '../src/engine/dosha';
 import { SAMPLE_A, SAMPLE_B } from '../src/sample';
@@ -22,8 +22,16 @@ assert.equal(zoneOffsetHours('Asia/Kolkata', 1995, 6, 15, 10, 0), 5.5);
 assert.equal(zoneOffsetHours('Europe/London', 1995, 7, 1, 12, 0), 1);
 assert.equal(zoneOffsetHours('Australia/Sydney', 1995, 1, 1, 12, 0), 11);
 assert.equal(zoneOffsetHours('America/New_York', 1995, 12, 1, 12, 0), -5);
-assert.ok(CITIES.length >= 80);
-for (const c of CITIES) assert.ok(Number.isFinite(zoneOffsetHours(c.zone, 1990, 1, 1, 12, 0)), c.name);
+const cities = await unpackCities(readFileSync(new URL('../src/data/cities.b64', import.meta.url), 'utf8'));
+assert.ok(cities.size > 230000);
+for (const z of cities.zones) assert.ok(Number.isFinite(zoneOffsetHours(z, 1990, 1, 1, 12, 0)), z);
+for (const q of ['delhi', 'mumbai', 'chandigarh', 'jaipur', 'london', 'new york', 'toronto', 'dubai', 'sydney', 'shimla']) assert.ok(cities.search(q).length, q);
+assert.equal(cities.search('bombay')[0].name, 'Mumbai');
+assert.equal(cities.search('paris, texas')[0].country, 'United States');
+assert.equal(cities.search('delhi')[0].country, 'India');
+assert.ok(cities.search('tromso')[0].name.startsWith('Troms'));
+assert.equal(cities.search('zzzzqqq').length, 0);
+console.log('Cities:', cities.size, '|', ['kharar', 'mohali'].map((q) => cities.search(q).slice(0, 1).map(placeLabel)).join(' | '));
 
 // Lookup tables.
 YONI_MATRIX.forEach((row, i) => row.forEach((v, j) => assert.equal(v, YONI_MATRIX[j][i], `yoni ${i},${j}`)));

@@ -28,7 +28,6 @@ export interface BirthInput {
   year: number;
   hour: number;    // 1..12
   minute: number;
-  second: number;
   meridiem: 'AM' | 'PM';
   unknownTime: boolean;
   place: string;

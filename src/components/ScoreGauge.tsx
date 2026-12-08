@@ -20,7 +20,7 @@ export default function ScoreGauge({ score, tier }: { score: number; tier: Tier 
       })}
       <circle cx="150" cy="150" r="98" fill="none" stroke="var(--color-gold)" strokeOpacity=".25" />
       <circle cx="150" cy="150" r="90" fill="none" stroke="var(--color-gold)" strokeOpacity=".14" strokeDasharray="1 6" className="spin-slow" />
-      <text x="150" y="166" textAnchor="middle" className="nums" fill="var(--color-ink)" style={{ font: '500 76px var(--font-display)' }}>{shown}</text>
+      <text x="150" y="166" textAnchor="middle" className="nums" fill="var(--color-ink)" style={{ font: '800 62px var(--font-display)', letterSpacing: '-0.05em' }}>{shown}</text>
       <text x="150" y="196" textAnchor="middle" className="nums" fill="var(--color-muted)" fontSize="13">of 36 gunas</text>
     </svg>
   );

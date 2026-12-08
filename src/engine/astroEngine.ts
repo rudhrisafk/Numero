@@ -69,10 +69,15 @@ function utcFromParts(y: number, m: number, d: number, h: number, min: number, s
 
 /** Offset (hours) of an IANA zone at a given local wall-clock time, including historical DST. */
 export function zoneOffsetHours(zone: string, y: number, m: number, d: number, h: number, min: number): number {
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
-    hour: 'numeric', minute: 'numeric', second: 'numeric',
-  });
+  let fmt: Intl.DateTimeFormat;
+  try {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric',
+    });
+  } catch {
+    return NaN; // zone unknown to this browser
+  }
   const offsetAt = (instant: number) => {
     const p: Record<string, number> = {};
     for (const part of fmt.formatToParts(new Date(instant))) p[part.type] = Number(part.value);
@@ -83,9 +88,9 @@ export function zoneOffsetHours(zone: string, y: number, m: number, d: number, h
   return offsetAt(wall - first * 3600000);
 }
 
-export function to24Hour(input: BirthInput): { h: number; m: number; s: number } {
-  if (input.unknownTime) return { h: 12, m: 0, s: 0 };
-  return { h: (input.hour % 12) + (input.meridiem === 'PM' ? 12 : 0), m: input.minute, s: input.second };
+export function to24Hour(input: BirthInput): { h: number; m: number } {
+  if (input.unknownTime) return { h: 12, m: 0 };
+  return { h: (input.hour % 12) + (input.meridiem === 'PM' ? 12 : 0), m: input.minute };
 }
 
 export function resolveOffset(input: BirthInput): number {
@@ -116,6 +121,7 @@ export function validateInput(input: BirthInput): Record<string, string> {
     const tz = num(input.tz);
     if (!Number.isFinite(tz) || tz < -12 || tz > 14) errors.tz = 'Offset must be between −12 and +14 hours.';
   }
+  if (!errors.date && !input.tzManual && input.zone && !Number.isFinite(resolveOffset(input))) errors.tz = 'This browser does not know that time zone. Enter the UTC offset.';
   return errors;
 }
 
@@ -172,8 +178,8 @@ export function panchangFrom(sunLon: number, moonLon: number): Panchang {
 
 export function computeChart(input: BirthInput): Chart {
   const offset = resolveOffset(input);
-  const { h, m, s } = to24Hour(input);
-  const utc = new Date(utcFromParts(input.year, input.month, input.day, h, m, s) - offset * 3600000);
+  const { h, m } = to24Hour(input);
+  const utc = new Date(utcFromParts(input.year, input.month, input.day, h, m, 0) - offset * 3600000);
   const lat = Number(input.lat), lon = Number(input.lon);
   const { points, moonNakshatra, moonPada } = input.overrides;
 

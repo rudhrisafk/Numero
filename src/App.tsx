@@ -6,7 +6,8 @@ import KootaSection from './components/KootaSection';
 import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
-import { HeroSky, Marquee, Petals, Tilt, Words } from './components/Effects';
+import { HeroSky, Intro, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
+import Showcase from './components/Showcase';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
 import { match } from './engine/ashtakoot';
 import { summaryText, type Result } from './report';
@@ -91,11 +92,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <Intro />
+      <ToTop />
       <header className="no-print sticky top-0 z-30 border-b border-hair bg-void/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Emblem />
-            <span className="whitespace-nowrap font-display text-2xl font-semibold leading-none max-sm:text-lg max-[400px]:hidden">Kundli Milan</span>
+            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[400px]:hidden">Kundli Milan</span>
           </a>
           <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted lg:inline">Lahiri / Chitrapaksha {formatDegree(lahiriAyanamsa(new Date()))}</span>
           <nav className="flex gap-1 max-sm:gap-0" aria-label="Quick actions">
@@ -110,14 +113,14 @@ export default function App() {
 
       <div className="no-print relative">
         <HeroSky />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:grid-cols-[1.15fr_1fr] md:py-14">
           <div>
-            <h1 className="font-display text-[clamp(2.3rem,4.9vw,3.9rem)] font-medium leading-[0.98]">
+            <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
               <Words text="Two charts." />
               <Words text="Thirty-six gunas." from={2} />
-              <em className="block"><Words text="Every point explained." from={4} className="shimmer" /></em>
+              <span className="block"><Words text="Every point explained." from={4} className="gradient-text" /></span>
             </h1>
-            <p className="rise mt-6 max-w-[46ch] leading-7 text-muted" style={{ animationDelay: '.36s' }}>
+            <p className="rise mt-5 max-w-[46ch] text-base leading-7 text-muted" style={{ animationDelay: '.36s' }}>
               Ashtakoot Guna Milan from real planetary positions, with Manglik analysis, birth charts and a report you can keep.
             </p>
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '.48s' }}>
@@ -129,12 +132,13 @@ export default function App() {
         </div>
       </div>
       <Marquee />
+      <Showcase />
 
       <main className="mx-auto max-w-6xl overflow-x-clip px-4 py-12">
         <form ref={formRef} onSubmit={submit} noValidate className="no-print scroll-mt-20">
           <h2 className="reveal h2">Birth details</h2>
           <p className="mb-6 mt-1 text-sm text-muted">Calculated in your browser. Nothing is uploaded or stored.</p>
-          <div className="reveal grid divide-hair rounded-2xl border border-hair bg-surface shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
+          <div className="reveal glow-border grid divide-hair rounded-2xl border border-hair bg-surface shadow-[0_30px_60px_-40px_rgba(94,36,40,0.4)] max-lg:divide-y lg:grid-cols-2 lg:divide-x">
             <PersonForm who="A" value={a} onChange={edit(setA)} showErrors={showErrors} />
             <PersonForm who="B" value={b} onChange={edit(setB)} showErrors={showErrors} />
           </div>
@@ -145,16 +149,16 @@ export default function App() {
 
         <div ref={resultsRef} className="scroll-mt-20">
           {result && (
-            <div key={result.now.getTime()} className="mt-20 print:mt-0">
+            <div key={result.now.getTime()} className="mt-14 print:mt-0">
               <header className="print-only mb-3 border-b border-hair pb-2">
-                <h1 className="font-display text-2xl font-semibold">Marriage Compatibility Report</h1>
+                <h1 className="text-2xl font-extrabold">Marriage Compatibility Report</h1>
                 <p>Ashtakoot Guna Milan · Lahiri / Chitrapaksha ayanamsa · Generated {result.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
               </header>
               {result.match.total >= 18 && <Petals />}
               <Hero result={result} onCopy={copy} onPick={pickKoota} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
 
-              <div role="tablist" aria-label="Report sections" className="no-print relative mt-14 flex border-b border-hair sm:w-fit sm:min-w-[30rem]">
+              <div role="tablist" aria-label="Report sections" className="no-print relative mt-10 flex border-b border-hair sm:w-fit sm:min-w-[30rem]">
                 <span aria-hidden className="absolute bottom-[-1px] h-0.5 w-1/3 bg-gold transition-transform duration-300 ease-out" style={{ transform: `translateX(${TABS.findIndex(([k]) => k === tab) * 100}%)` }} />
                 {TABS.map(([key, label], i) => (
                   <button key={key} id={`tab-${key}`} role="tab" aria-selected={tab === key} aria-controls={`panel-${key}`} tabIndex={tab === key ? 0 : -1}
@@ -169,9 +173,9 @@ export default function App() {
                     }}>{label}</button>
                 ))}
               </div>
-              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-10 ${tab === 'koota' ? '' : 'screen-hidden'}`}><KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
-              <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-10 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
-              <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-10 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
+              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}><KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
+              <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-8 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
+              <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-8 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
 
               <p className="mt-8 text-xs leading-relaxed text-muted">For cultural and informational guidance. Lookup tables and cancellation rules vary between traditions; consult a qualified astrologer before major decisions. A compatibility score is not medical, legal or relationship advice.</p>
             </div>
@@ -181,8 +185,9 @@ export default function App() {
 
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
-          <span className="font-display text-lg text-ink">Kundli Milan</span>
+          <span className="text-base font-bold text-ink">Kundli Milan</span>
           <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
+          <span>Place data © <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
         </div>
       </footer>
 

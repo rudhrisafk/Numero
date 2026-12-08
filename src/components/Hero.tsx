@@ -8,7 +8,7 @@ import { birthLine, hasOverrides, synthesis, type Person, type Result } from '..
 function Spectrum({ result, onPick }: { result: Result; onPick: (key: string) => void }) {
   let cell = 0;
   return (
-    <section className="reveal avoid-break border-y border-hair py-5" aria-label="Points by Koota">
+    <section className="reveal card avoid-break p-5 md:p-6" aria-label="Points by Koota">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="h3">Where the points come from</h3>
         <p className="no-print text-xs text-muted">Select a Koota to see why</p>
@@ -44,7 +44,7 @@ function Snapshot({ result }: { result: Result }) {
     ['Gana', (p) => p.chart.panchang.gana], ['Nadi', (p) => p.chart.panchang.nadi], ['Manglik', (p) => manglik(p.chart).level],
   ];
   return (
-    <section className="reveal avoid-break" aria-label="Partner snapshot">
+    <section className="reveal card avoid-break px-4 py-4 md:px-6" aria-label="Partner snapshot">
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="align-top">
@@ -61,8 +61,8 @@ function Snapshot({ result }: { result: Result }) {
         </thead>
         <tbody>
           {rows.map(([label, get]) => (
-            <tr key={label} className="border-t border-hair transition-colors hover:bg-surface">
-              <th scope="row" className="py-3 text-left text-xs print:!py-1 font-medium text-muted">{label}</th>
+            <tr key={label} className="border-t border-hair transition-colors hover:bg-raised">
+              <th scope="row" className="py-3 text-left text-xs print:!py-1 font-semibold text-muted">{label}</th>
               {people.map(([p, who]) => <td key={who} className="break-words px-2 py-3 font-semibold print:!py-1">{get(p)}</td>)}
             </tr>
           ))}
@@ -76,16 +76,16 @@ export default function Hero({ result, onCopy, onPick }: { result: Result; onCop
   const { match } = result;
   const s = synthesis(result);
   return (
-    <div className="space-y-10 print:space-y-4">
-      <section className="avoid-break grid items-center gap-8 md:grid-cols-[320px_1fr] md:gap-14 print:grid-cols-[200px_1fr] print:gap-6" aria-label="Match verdict">
+    <div className="space-y-5 print:space-y-4">
+      <section className="card glow-border avoid-break grid items-center p-6 md:p-10 print:p-0 print:border-0 gap-8 md:grid-cols-[320px_1fr] md:gap-14 print:grid-cols-[200px_1fr] print:gap-6" aria-label="Match verdict">
         <ScoreGauge score={match.total} tier={match.tier} />
         <div>
           <p className="rise flex items-center gap-3 text-sm font-semibold" style={{ color: TONE[match.tier.tone] }}>
             <span aria-hidden className="h-px w-10 bg-current" />
             {match.tier.tone === 'bad' ? match.tier.english : `${match.tier.label} · ${match.tier.english}`}
           </p>
-          <h2 className="rise mt-3 text-balance font-display text-4xl font-medium leading-[1.05] sm:text-6xl print:!text-3xl" style={{ animationDelay: '.1s' }}>
-            {result.a.input.name} <em className="text-gold">&amp;</em> {result.b.input.name}
+          <h2 className="rise mt-3 text-balance text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] sm:text-[2.75rem] print:!text-3xl" style={{ animationDelay: '.1s' }}>
+            {result.a.input.name} <span className="amp text-gold">&amp;</span> {result.b.input.name}
           </h2>
           <p className="rise mt-5 max-w-[62ch] leading-7 text-muted print:!mt-2 print:!leading-5" style={{ animationDelay: '.2s' }}>{s.summary}</p>
           <div className="no-print mt-6 flex flex-wrap gap-3">

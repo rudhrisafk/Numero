@@ -78,7 +78,7 @@ export default function SkyWheel() {
         })}
         <g textAnchor="middle">
           <text x={C} y={C - 12} fill="var(--color-muted)" fontSize="11">Moon today</text>
-          <text x={C} y={C + 14} fill="var(--color-gold)" style={{ font: 'italic 500 22px var(--font-display)' }}>{SIGNS_SA[Math.floor(sky.moon / 30)]}</text>
+          <text x={C} y={C + 14} fill="var(--color-gold)" style={{ font: '700 20px var(--font-display)' }}>{SIGNS_SA[Math.floor(sky.moon / 30)]}</text>
         </g>
       </svg>
       <figcaption className="mt-2 text-center text-xs leading-relaxed text-muted">
