@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, CheckCircle2, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import NumerologyView from './numerology/NumerologyView';
+import { numerology, type NumeroInput, type Numerology } from './numerology/engine';
+import KundliReport from './print/KundliReport';
+import NumeroReport from './print/NumeroReport';
+import Mandala from './components/Mandala';
+import { ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
@@ -22,6 +28,10 @@ function calculate(a: BirthInput, b: BirthInput): Result {
   const ca = computeChart(a), cb = computeChart(b);
   return { a: { input: a, chart: ca }, b: { input: b, chart: cb }, match: match(ca, cb), now: new Date() };
 }
+
+type Mode = 'kundli' | 'numero';
+const emptyNumero: NumeroInput = { name: '', day: 1, month: 1, year: 1996, gender: '' };
+const sampleNumero: NumeroInput = { name: 'Ananya Sharma', day: 14, month: 3, year: 1996, gender: 'female' };
 
 function Emblem() {
   return (
@@ -47,6 +57,25 @@ export default function App() {
   const formRef = useRef<HTMLFormElement>(null);
   const [still, setStill] = useState(false);
   useAmbientMotion();
+  const [mode, setMode] = useState<Mode>('kundli');
+  const [nInput, setNInput] = useState<NumeroInput>(emptyNumero);
+  const [nResult, setNResult] = useState<Numerology | null>(null);
+  const editNumero = (v: NumeroInput) => { setNInput(v); setNResult(null); };
+  const sampleN = () => { setNInput(sampleNumero); setNResult(numerology(sampleNumero)); };
+
+  /** Swap the whole app theme with a circular wipe from the switch, where supported. */
+  const switchMode = (next: Mode, e: React.MouseEvent) => {
+    if (next === mode) return;
+    const apply = () => {
+      flushSync(() => setMode(next));
+      document.documentElement.dataset.mode = next;
+      window.scrollTo({ top: 0 });
+    };
+    document.documentElement.style.setProperty('--wipe-x', `${e.clientX}px`);
+    document.documentElement.style.setProperty('--wipe-y', `${e.clientY}px`);
+    if (!reducedMotion() && document.startViewTransition) document.startViewTransition(apply);
+    else apply();
+  };
   useEffect(() => { document.documentElement.classList.toggle('still', still); }, [still]);
 
   const toggleKoota = (key: string) => setOpenKootas((o) => (o.includes(key) ? o.filter((x) => x !== key) : [...o, key]));
@@ -98,21 +127,33 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Emblem />
-            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[400px]:hidden">Kundli Milan</span>
+            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : 'Ank Jyotish'}</span>
           </a>
-          <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted lg:inline">Lahiri / Chitrapaksha {formatDegree(lahiriAyanamsa(new Date()))}</span>
+          <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : 'Pythagorean · Chaldean · Lo Shu'}</span>
+          <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-1 max-sm:gap-0" aria-label="Quick actions">
-            <button className="nav-btn" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
-            <button className="nav-btn" onClick={sample} aria-label="Load Sample Couple" title="Load Sample Couple"><Users aria-hidden className="size-4" /><span className="max-md:hidden">Load Sample Couple</span></button>
-            <button className="nav-btn" onClick={reset} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-md:hidden">Reset</span></button>
-            <button className="nav-btn" disabled={!result} onClick={() => window.print()} aria-label="Print / Save PDF Report" title={result ? 'Print / Save PDF Report' : 'Calculate a match first'}><Printer aria-hidden className="size-4" /><span className="max-md:hidden">Print / Save PDF Report</span></button>
+            <button className="nav-btn max-[359px]:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
+            <button className="nav-btn" onClick={mode === 'kundli' ? sample : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
+            <button className="nav-btn" onClick={mode === 'kundli' ? reset : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
+            <button className="nav-btn" disabled={mode === 'kundli' ? !result : !nResult} onClick={() => window.print()} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
           </nav>
+          <div role="group" aria-label="Choose experience" className="mode-switch relative grid grid-cols-2 rounded-full border border-hair bg-surface p-1">
+            <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: mode === 'numero' ? 'translateX(100%)' : 'none' }} />
+            {([['kundli', 'Kundli', Heart], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
+              <button key={key} aria-pressed={mode === key} aria-label={label} onClick={(e) => switchMode(key, e)} className={`relative z-10 flex min-h-10 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${mode === key ? 'text-void' : 'text-muted hover:text-ink'}`}>
+                <Icon aria-hidden className="size-4" /><span className="max-md:hidden">{label}</span>
+              </button>
+            ))}
+          </div>
+          </div>
         </div>
         <span aria-hidden className="progress absolute inset-x-0 -bottom-px h-0.5" />
       </header>
 
-      <div className="no-print relative">
+      <div className={`no-print ${mode === 'kundli' ? '' : 'screen-hidden'}`}>
+      <div className="relative overflow-hidden">
         <HeroSky />
+        <Mandala className="absolute -right-40 -top-32 size-[640px] text-gold opacity-20 max-md:opacity-[.07]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:grid-cols-[1.15fr_1fr] md:py-14">
           <div>
             <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
@@ -150,10 +191,6 @@ export default function App() {
         <div ref={resultsRef} className="scroll-mt-20">
           {result && (
             <div key={result.now.getTime()} className="mt-14 print:mt-0">
-              <header className="print-only mb-3 border-b border-hair pb-2">
-                <h1 className="text-2xl font-extrabold">Marriage Compatibility Report</h1>
-                <p>Ashtakoot Guna Milan · Lahiri / Chitrapaksha ayanamsa · Generated {result.now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-              </header>
               {result.match.total >= 18 && <Petals />}
               <Hero result={result} onCopy={copy} onPick={pickKoota} />
               {fallback && <textarea readOnly aria-label="Report summary" className="field no-print mt-3 h-56 !p-3 font-mono !text-xs" value={fallback} onFocus={(e) => e.target.select()} />}
@@ -182,10 +219,21 @@ export default function App() {
           )}
         </div>
       </main>
+      </div>
+
+      {mode === 'numero' && (
+        <div className="no-print">
+          <NumerologyView input={nInput} onChange={editNumero} result={nResult} onSubmit={() => setNResult(numerology(nInput))} onSample={sampleN} />
+        </div>
+      )}
+
+      {mode === 'kundli' && result && <KundliReport result={result} />}
+      {mode === 'numero' && nResult && <NumeroReport data={nResult} />}
+      {!(mode === 'kundli' ? result : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
 
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
-          <span className="text-base font-bold text-ink">Kundli Milan</span>
+          <span className="text-base font-bold text-ink">{mode === 'kundli' ? 'Kundli Milan' : 'Ank Jyotish'}</span>
           <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
           <span>Place data © <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
         </div>

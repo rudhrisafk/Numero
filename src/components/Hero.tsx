@@ -1,5 +1,6 @@
 import { Copy, Printer } from 'lucide-react';
 import ScoreGauge, { TONE } from './ScoreGauge';
+import Mandala from './Mandala';
 import { NAKSHATRAS, SIGNS } from '../engine/ashtakootData';
 import { manglik } from '../engine/dosha';
 import { birthLine, hasOverrides, synthesis, type Person, type Result } from '../report';
@@ -77,9 +78,10 @@ export default function Hero({ result, onCopy, onPick }: { result: Result; onCop
   const s = synthesis(result);
   return (
     <div className="space-y-5 print:space-y-4">
-      <section className="card glow-border avoid-break grid items-center p-6 md:p-10 print:p-0 print:border-0 gap-8 md:grid-cols-[320px_1fr] md:gap-14 print:grid-cols-[200px_1fr] print:gap-6" aria-label="Match verdict">
+      <section className="inverse card glow-border avoid-break relative grid items-center overflow-hidden p-6 md:p-10 print:p-0 print:border-0 gap-8 md:grid-cols-[320px_1fr] md:gap-14 print:grid-cols-[200px_1fr] print:gap-6" aria-label="Match verdict">
+        <Mandala className="absolute -bottom-32 -right-28 size-[420px] text-gold opacity-20" />
         <ScoreGauge score={match.total} tier={match.tier} />
-        <div>
+        <div className="relative">
           <p className="rise flex items-center gap-3 text-sm font-semibold" style={{ color: TONE[match.tier.tone] }}>
             <span aria-hidden className="h-px w-10 bg-current" />
             {match.tier.tone === 'bad' ? match.tier.english : `${match.tier.label} · ${match.tier.english}`}

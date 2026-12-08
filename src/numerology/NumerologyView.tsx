@@ -1,0 +1,96 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Printer } from 'lucide-react';
+import { Words } from '../components/Effects';
+import { reducedMotion } from '../motion';
+import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
+import { Core, Future, Grid, Life, Lucky } from './sections';
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky]] as const;
+
+interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result: Numerology | null; onSubmit: () => void; onSample: () => void }
+
+export default function NumerologyView({ input, onChange, result, onSubmit, onSample }: Props) {
+  const [tab, setTab] = useState<string>('core');
+  const [touched, setTouched] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const errors = validateNumero(input);
+  const set = (patch: Partial<NumeroInput>) => onChange({ ...input, ...patch });
+  useEffect(() => { if (result) { setTab('core'); resultRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }); } }, [result]);
+
+  const submit = (e: FormEvent) => { e.preventDefault(); setTouched(true); if (!Object.keys(errors).length) onSubmit(); };
+
+  return (
+    <div>
+      <div className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(#000_55%,transparent)]"><span className="aurora aurora-a loop" /><span className="aurora aurora-b loop" /></div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-[1.15fr_1fr]">
+          <div>
+            <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
+              <Words text="Your name." />
+              <Words text="Your birth date." from={2} />
+              <span className="block"><Words text="Your numbers." from={5} className="gradient-text" /></span>
+            </h1>
+            <p className="rise mt-5 max-w-[46ch] text-base leading-7 text-muted">Lo Shu grid, core numbers, love, money, career and a nine-year road map.</p>
+            <button className="btn mt-6" onClick={onSample}>View a sample reading</button>
+          </div>
+          <div aria-hidden className="orbit mx-auto hidden md:block">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className="orbit-num loop" style={{ ['--i' as string]: n }}><b className="loop">{n}</b></span>)}
+            <span className="orbit-core loop">{result ? result.lifePath : '9'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
+        <form onSubmit={submit} noValidate className="reveal glow-border card p-5 sm:p-8">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="n-name">Full name (as on birth records)</label>
+              <input id="n-name" className="field" value={input.name} maxLength={80} aria-invalid={touched && !!errors.name} onChange={(e) => set({ name: e.target.value })} />
+              {touched && errors.name && <p role="alert" className="mt-1 text-sm text-bad">{errors.name}</p>}
+            </div>
+            <div>
+              <label className="label" htmlFor="n-gender">Gender (only for Kua number)</label>
+              <select id="n-gender" className="field" value={input.gender} onChange={(e) => set({ gender: e.target.value as Gender })}>
+                <option value="">Not specified</option><option value="female">Female</option><option value="male">Male</option>
+              </select>
+            </div>
+          </div>
+          <fieldset className="mt-4">
+            <legend className="label">Date of birth</legend>
+            <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+              <select aria-label="Day" className="field nums" value={input.day} onChange={(e) => set({ day: +e.target.value })}>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+              <select aria-label="Month" className="field" value={input.month} onChange={(e) => set({ month: +e.target.value })}>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select>
+              <select aria-label="Year" className="field nums" value={input.year} onChange={(e) => set({ year: +e.target.value })}>{Array.from({ length: 128 }, (_, i) => <option key={i} value={1900 + i}>{1900 + i}</option>)}</select>
+            </div>
+            {errors.date && <p role="alert" className="mt-1 text-sm text-bad">{errors.date}</p>}
+          </fieldset>
+          <div className="mt-6 flex justify-end"><button type="submit" className="btn btn-primary btn-lg w-full sm:w-auto">Reveal my numbers<ArrowRight aria-hidden className="arrow size-4" /></button></div>
+        </form>
+
+        <div ref={resultRef} className="scroll-mt-20">
+          {result && (
+            <div key={result.now.getTime()} className="mt-12">
+              <header className="inverse card glow-border flex flex-wrap items-center justify-between gap-5 p-6 md:p-10">
+                <div>
+                  <p className="text-sm font-bold text-gold">Numerology reading</p>
+                  <h2 className="mt-1 break-words text-3xl font-extrabold tracking-tight md:text-5xl">{result.input.name}</h2>
+                  <p className="nums mt-2 text-muted">{result.input.day} {MONTHS[result.input.month - 1]} {result.input.year} · Mulank {result.mulank} · Bhagyank {result.lifePath}</p>
+                </div>
+                <button className="btn btn-primary" onClick={() => window.print()}><Printer aria-hidden className="size-4" />Download / Print Reading</button>
+              </header>
+              <div role="tablist" aria-label="Numerology sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">
+                {TABS.map(([key, label]) => (
+                  <button key={key} role="tab" id={`nt-${key}`} aria-controls="n-panel" aria-selected={tab === key} onClick={() => setTab(key)}
+                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{label}</button>
+                ))}
+              </div>
+              {TABS.map(([key, , Section]) => tab === key && <div key={key} id="n-panel" role="tabpanel" aria-labelledby={`nt-${key}`} className="panel mt-6"><Section d={result} /></div>)}
+              <p className="mt-8 text-xs leading-relaxed text-muted">Numerology is a traditional belief system for reflection. It does not predict events, and it is not financial, medical or relationship advice.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

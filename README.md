@@ -22,6 +22,8 @@ Needs Node 20.19+ or 22.12+.
 | `src/engine/cities.ts`, `src/data/cities.b64` | Worldwide place search and time zones |
 | `src/components/` | Forms, gauge, charts, report sections |
 | `src/report.ts` | Synthesis, guidance, copy summary |
+| `src/numerology/` | Numerology engine, interpretation texts and screens |
+| `src/print/` | Printed Kundli and Numerology reports |
 
 ## Conventions used
 
