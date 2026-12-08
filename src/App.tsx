@@ -5,7 +5,7 @@ import { numerology, type NumeroInput, type Numerology } from './numerology/engi
 import KundliReport from './print/KundliReport';
 import NumeroReport from './print/NumeroReport';
 import Mandala from './components/Mandala';
-import { ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
+import { Moon, Sun, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
@@ -21,6 +21,7 @@ import { SAMPLE_A, SAMPLE_B, emptyPerson } from './sample';
 import type { BirthInput } from './engine/types';
 import { reducedMotion, useAmbientMotion } from './motion';
 import Logo from './components/Logo';
+import Radar from './components/Radar';
 import { loadSaved, useResume } from './persist';
 import { onEnter } from './forms';
 import { validateNumero } from './numerology/engine';
@@ -39,7 +40,7 @@ const sampleNumero: NumeroInput = { name: 'Ananya Sharma', day: 14, month: 3, ye
 
 interface Saved {
   mode: Mode; a: BirthInput; b: BirthInput; calculated: boolean; tab: Tab; openKootas: string[]; still: boolean;
-  nInput: NumeroInput; revealed: boolean; nTab: string;
+  nInput: NumeroInput; revealed: boolean; nTab: string; dark: boolean;
 }
 
 const isValid = (p: BirthInput) => !Object.keys(validateInput(p)).length;
@@ -58,8 +59,9 @@ function restore() {
   } catch { /* saved data from an older version: start without a result */ }
   const mode: Mode = s.mode === 'numero' ? 'numero' : 'kundli';
   document.documentElement.dataset.mode = mode;
+  document.documentElement.dataset.theme = s.dark ? 'dark' : 'light';
   const tab: Tab = TABS.some(([k]) => k === s.tab) ? s.tab! : 'koota';
-  return { a, b, nInput, result, nResult, mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, nTab: s.nTab ?? 'core', returning: !!s.mode };
+  return { a, b, nInput, result, nResult, mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, dark: !!s.dark, nTab: s.nTab ?? 'core', returning: !!s.mode };
 }
 
 export default function App() {
@@ -81,9 +83,11 @@ export default function App() {
   const [nInput, setNInput] = useState<NumeroInput>(saved.nInput);
   const [nResult, setNResult] = useState<Numerology | null>(saved.nResult);
   const [nTab, setNTab] = useState(saved.nTab);
+  const [dark, setDark] = useState(saved.dark);
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
   const [nTick, setNTick] = useState(0);
   const reveal = (v: NumeroInput) => { setNResult(numerology(v)); setNTab('core'); setNTick((n) => n + 1); };
-  useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab });
+  useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab, dark });
   const editNumero = (v: NumeroInput) => { setNInput(v); setNResult(null); };
   const sampleN = () => { setNInput(sampleNumero); reveal(sampleNumero); };
 
@@ -163,6 +167,7 @@ export default function App() {
           <span className="nums mr-auto hidden border-l border-hair pl-4 text-xs text-muted xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : 'Pythagorean · Chaldean · Lo Shu'}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-1 max-sm:gap-0" aria-label="Quick actions">
+            <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
             <button className="nav-btn max-[359px]:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={mode === 'kundli' ? sample : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
             <button className="nav-btn" onClick={mode === 'kundli' ? reset : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
@@ -241,7 +246,11 @@ export default function App() {
                     }}>{label}</button>
                 ))}
               </div>
-              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}><KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
+              <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}><div className="reveal card avoid-break mb-6 grid items-center gap-4 p-5 md:grid-cols-[minmax(0,360px)_1fr]">
+            <Radar title="Koota score shape" items={result.match.kootas.map((k) => ({ label: k.name, value: k.score / k.max, note: `${k.score} of ${k.max}` }))} />
+            <div><h3 className="h3">Shape of the match</h3><p className="mt-2 text-sm text-muted">Each spoke is one Koota, scored against its own maximum. The further the shape reaches, the fuller that Koota. Tap a Koota below to read why.</p></div>
+          </div>
+          <KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
               <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-8 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
               <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-8 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>
 

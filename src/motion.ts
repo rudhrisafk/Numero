@@ -71,6 +71,21 @@ export function useAmbientMotion() {
       if (!b.classList.contains('btn-primary')) return;
       for (let i = 0; i < 12; i++) add(document.body, 'spark no-print', { left: `${e.clientX}px`, top: `${e.clientY}px`, '--a': `${i * 30}deg`, '--d': `${40 + (i % 3) * 18}px` });
     };
+    // Soft light that follows a mouse, plus buttons that lean toward it.
+    let glow: HTMLElement | null = null;
+    const follow = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || reducedMotion()) return;
+      if (!glow) { glow = document.createElement('div'); glow.className = 'cursor-glow no-print'; glow.setAttribute('aria-hidden', 'true'); document.body.appendChild(glow); }
+      glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      const m = (e.target as Element).closest?.('.btn-primary') as HTMLElement | null;
+      document.querySelectorAll<HTMLElement>('.btn-primary[data-lean]').forEach((x) => { if (x !== m) { x.style.translate = ''; x.removeAttribute('data-lean'); } });
+      if (m && !(m as HTMLButtonElement).disabled) {
+        const r = m.getBoundingClientRect();
+        m.setAttribute('data-lean', '');
+        m.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.14}px ${(e.clientY - r.top - r.height / 2) * 0.22 - 2}px`;
+      }
+    };
+    document.addEventListener('pointermove', follow, { passive: true });
     const scroll = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       document.documentElement.style.setProperty('--scroll', String(max > 0 ? scrollY / max : 0));
@@ -79,6 +94,6 @@ export function useAmbientMotion() {
     document.addEventListener('pointerdown', press, { passive: true });
     window.addEventListener('scroll', scroll, { passive: true });
     scroll();
-    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener('pointermove', move); document.removeEventListener('pointerdown', press); window.removeEventListener('scroll', scroll); };
+    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener('pointermove', move); document.removeEventListener('pointerdown', press); document.removeEventListener('pointermove', follow); document.querySelector('.cursor-glow')?.remove(); window.removeEventListener('scroll', scroll); };
   }, []);
 }

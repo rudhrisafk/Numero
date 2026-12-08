@@ -1,6 +1,7 @@
 import { PLANES, LOSHU, type Numerology } from './engine';
 import { GRID_MEANING, KARMIC_DEBT, LUCKY, NUMBERS, YEARS } from './texts';
 import LoShuGrid from './LoShuGrid';
+import Radar from '../components/Radar';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const profile = (n: number) => NUMBERS[n] ?? NUMBERS[((n - 1) % 9) + 1];
@@ -78,6 +79,10 @@ export function Grid({ d }: { d: Numerology }) {
           </ul>
         </div>
       </div>
+      <section className="reveal card avoid-break grid items-center gap-4 p-5 md:grid-cols-[minmax(0,360px)_1fr]">
+        <Radar title="Lo Shu strength" items={LOSHU.slice().sort().map((n) => ({ label: String(n), value: Math.min(d.grid[n], 3) / 3, note: d.grid[n] ? `${d.grid[n]} times` : 'missing' }))} />
+        <div><h3 className="h3">Strength of each number</h3><p className="mt-2 text-sm text-muted">Spokes 1 to 9 show how often each digit appears in your grid. Reach is capped at 3, since more repeats read as excess rather than extra strength. Gaps are the missing numbers.</p></div>
+      </section>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="reveal card avoid-break p-5">
           <h3 className="h3">Numbers you have</h3>

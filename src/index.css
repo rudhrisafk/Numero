@@ -196,6 +196,28 @@ a:hover .logo-petals { transform: rotate(135deg); }
   .field { background-color: rgba(255, 255, 255, .78); }
 }
 
+/* Dark theme */
+@media screen {
+  html[data-theme="dark"] { color-scheme: dark; --color-void: #170E15; --color-surface: #24161F; --color-raised: #36212D; --color-gold: #FF7D9F; --color-saffron: #FFB454; --color-good: #5FE0B0; --color-bad: #FF8A78; --color-ink: #FBEFE6; --color-muted: #CDB5BE; --color-hair: rgba(255, 200, 215, .17); }
+  html[data-theme="dark"][data-mode="numero"] { --color-void: #100B24; --color-surface: #1B1438; --color-raised: #2C2257; --color-gold: #A99BFF; --color-ink: #F3EFFF; --color-muted: #BDB4E0; --color-hair: rgba(200, 190, 255, .17); }
+  html[data-theme="dark"] .card:not(.inverse), html[data-theme="dark"] .glass, html[data-theme="dark"] .to-top { border-color: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px var(--color-hair), 0 24px 48px -30px #000; }
+  html[data-theme="dark"] .glass-bar { border-bottom-color: rgba(255, 255, 255, .08); }
+  html[data-theme="dark"] .field, html[data-theme="dark"][data-mode="numero"] .field { background-color: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .18); }
+  html[data-theme="dark"] .field option { background: #24161F; color: #FBEFE6; }
+  html[data-theme="dark"] .btn::before { background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .18) 50%, transparent 65%); }
+  html[data-theme="dark"] .marquee { background: #000; }
+  html[data-theme="dark"] .aurora { opacity: .22; }
+  html[data-theme="dark"] .gradient-text { background-image: linear-gradient(100deg, #FF7D9F, #FFA36B 40%, #FFD27A 60%, #FF7D9F); }
+  html[data-theme="dark"][data-mode="numero"] .gradient-text { background-image: linear-gradient(100deg, #A99BFF, #E08CFF 40%, #6FE3E0 60%, #A99BFF); }
+}
+html, body, .card, .glass-bar { transition: background-color .5s, color .5s, border-color .5s; }
+.cursor-glow { position: fixed; left: -260px; top: -260px; z-index: 0; width: 520px; height: 520px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--color-gold) 16%, transparent), transparent 68%); transition: transform .18s ease-out; mix-blend-mode: multiply; }
+html[data-theme="dark"] .cursor-glow { mix-blend-mode: screen; }
+.radar-shape { transform-box: view-box; transform-origin: 130px 130px; animation: radar 1s cubic-bezier(.2,.9,.25,1.2) both; }
+@keyframes radar { from { transform: scale(0); opacity: 0; } }
+.radar-dot { animation: fade .4s ease-out both; }
+.btn-primary[data-lean] { transition: translate .12s ease-out, background-color .2s; }
+
 /* Press feedback */
 .nav-btn, [role=tab], .mode-switch button { position: relative; overflow: hidden; }
 .mode-switch button { z-index: 10; }
