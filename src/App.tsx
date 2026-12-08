@@ -97,6 +97,13 @@ export default function App() {
   const genJ = (v: BirthInput) => { setJResult({ input: v, chart: computeChart(v) }); setJTab('overview'); setJTick((n) => n + 1); };
   const sampleJ = () => { setJ(SAMPLE_A); genJ(SAMPLE_A); };
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const c = getComputedStyle(document.documentElement).getPropertyValue('--color-void').trim();
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [dark, mode]);
   const [nTick, setNTick] = useState(0);
   const reveal = (v: NumeroInput) => { setNResult(numerology(v)); setNTab('core'); setNTick((n) => n + 1); };
   useResume({ mode, a, b, calculated: !!result, tab, openKootas, still, nInput, revealed: !!nResult, nTab, dark, j, jCalc: !!jResult, jTab });
@@ -179,15 +186,15 @@ export default function App() {
             <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
           </a>
           <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 · Dasha · Ashtakavarga' : 'Pythagorean · Chaldean · Lo Shu'}</span>
-          <div className="ml-auto flex items-center gap-1 max-sm:contents sm:gap-3">
-          <nav className="flex gap-1 max-sm:order-last max-sm:w-full max-sm:justify-between max-sm:gap-0" aria-label="Quick actions">
+          <div className="ml-auto flex items-center gap-1 sm:gap-3">
+          <nav className="flex gap-0.5" aria-label="Quick actions">
             <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={mode === 'kundli' ? sample : mode === 'janam' ? sampleJ : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
             <button className="nav-btn" onClick={mode === 'kundli' ? reset : mode === 'janam' ? () => editJ(emptyPerson('Janam Kundli')) : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
             <button className="nav-btn" disabled={!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult)} onClick={print} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
           </nav>
-          <div role="group" aria-label="Choose experience" className="mode-switch relative ml-auto grid grid-cols-3 rounded-full border border-hair bg-surface p-1">
+          <div role="group" aria-label="Choose experience" className="mode-switch relative ml-auto grid grid-cols-3 rounded-full border border-hair bg-surface p-1 max-sm:hidden">
             <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(33.333%-3px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: `translateX(${['kundli', 'janam', 'numero'].indexOf(mode) * 100}%)` }} />
             {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
               <button key={key} aria-pressed={mode === key} aria-label={label} onClick={(e) => switchMode(key, e)} className={`relative z-10 flex min-h-10 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${mode === key ? 'text-void' : 'text-muted hover:text-ink'}`}>
@@ -291,6 +298,15 @@ export default function App() {
       {mode === 'janam' && jResult && <JanamReport p={jResult} now={new Date()} />}
       {mode === 'numero' && nResult && <NumeroReport data={nResult} />}
       {!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
+
+      <nav className="bottom-nav no-print sm:hidden" aria-label="Choose experience">
+        {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
+          <button key={key} aria-current={mode === key ? 'page' : undefined} onClick={(e) => switchMode(key, e)} className="bn-item">
+            <span className="bn-pill"><Icon aria-hidden className="size-5" /></span>
+            <span className="bn-label">{label}</span>
+          </button>
+        ))}
+      </nav>
 
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
