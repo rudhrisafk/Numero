@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import NumerologyView from './numerology/NumerologyView';
 import { numerology, type NumeroInput, type Numerology } from './numerology/engine';
@@ -13,7 +13,8 @@ import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
 import { MatchOverview, Horoscopes, DashaBoth } from './components/MatchExtras';
-import { HeroSky, Intro, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
+import CosmoraIntro from './components/CosmoraIntro';
+import { HeroSky, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
 import Showcase from './components/Showcase';
 import { computeChart, formatDegree, lahiriAyanamsa, validateInput } from './engine/astroEngine';
 import { match } from './engine/ashtakoot';
@@ -183,7 +184,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <Intro title={saved.mode === 'janam' ? 'Janam Kundli' : saved.mode === 'numero' ? 'Ank Jyotish' : 'Kundli Milan'} />
+      <CosmoraIntro />
       <ToTop />
       <header className="glass-bar no-print sticky top-0 z-30">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:flex-nowrap sm:py-2">
@@ -191,7 +192,7 @@ export default function App() {
             <Logo className="size-11 shrink-0" />
             <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
           </a>
-          <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 · Dasha · Ashtakavarga' : 'Pythagorean · Chaldean · Lo Shu'}</span>
+          <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 Â· Dasha Â· Ashtakavarga' : 'Pythagorean Â· Chaldean Â· Lo Shu'}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-0.5" aria-label="Quick actions">
             <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
@@ -316,8 +317,8 @@ export default function App() {
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
           <span className="text-base font-bold text-ink">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
-          <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
-          <span>Place data © <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
+          <span>Lahiri ayanamsa Â· Whole-sign houses Â· Mean lunar node</span>
+          <span>Place data Â© <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
         </div>
       </footer>
 
@@ -327,3 +328,5 @@ export default function App() {
     </div>
   );
 }
+
+

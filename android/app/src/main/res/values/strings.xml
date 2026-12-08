@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kundli Milan</string>
-    <string name="title_activity_main">Kundli Milan</string>
+    <string name="app_name">COSMORA</string>
+    <string name="title_activity_main">COSMORA</string>
     <string name="package_name">app.kundlimilan.ankjyotish</string>
     <string name="custom_url_scheme">app.kundlimilan.ankjyotish</string>
 </resources>
