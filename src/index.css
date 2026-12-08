@@ -348,3 +348,77 @@ input, select, textarea { font-size: 16px; }
 .tab-chip { flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--color-hair); background: var(--color-surface); color: var(--color-muted); font-size: 14px; font-weight: 700; cursor: pointer; scroll-snap-align: center; transition: background-color .2s, color .2s, border-color .2s; white-space: nowrap; }
 .tab-chip:hover { color: var(--color-ink); }
 .tab-chip[aria-selected=true] { background: var(--color-gold); color: var(--color-void); border-color: var(--color-gold); }
+
+/* ---- Crazy glass + motion for Janam and Numerology ---- */
+@property --sheen { syntax: "<percent>"; inherits: false; initial-value: -40%; }
+@media screen {
+  html[data-mode="janam"] body, html[data-mode="numero"] body { position: relative; }
+  html[data-mode="janam"] body::before, html[data-mode="numero"] body::before {
+    content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(34vmax 34vmax at 12% 18%, color-mix(in srgb, var(--color-gold) 38%, transparent), transparent 70%),
+      radial-gradient(30vmax 30vmax at 88% 30%, color-mix(in srgb, var(--color-saffron) 34%, transparent), transparent 70%),
+      radial-gradient(38vmax 38vmax at 55% 95%, color-mix(in srgb, var(--color-gold) 26%, transparent), transparent 70%);
+    animation: orbs 22s ease-in-out infinite alternate; filter: blur(8px);
+  }
+  @keyframes orbs { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3vmax, -4vmax, 0) scale(1.12); } 100% { transform: translate3d(-4vmax, 3vmax, 0) scale(1.04); } }
+
+  /* twinkling stars (Janam) and drifting digits (Numerology) */
+  html[data-mode="janam"] body::after, html[data-mode="numero"] body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  html[data-mode="janam"] body::after {
+    background-image: radial-gradient(1.6px 1.6px at 20px 30px, var(--color-gold), transparent), radial-gradient(1.2px 1.2px at 90px 120px, var(--color-saffron), transparent), radial-gradient(1.8px 1.8px at 160px 60px, var(--color-gold), transparent), radial-gradient(1px 1px at 230px 170px, var(--color-ink), transparent);
+    background-size: 260px 200px; opacity: .35; animation: twinkle 5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .15; } to { opacity: .5; } }
+  html[data-mode="numero"] body::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg font-family='sans-serif' font-weight='800' fill='%237a5cf0' fill-opacity='.14'%3E%3Ctext x='18' y='50' font-size='30'%3E3%3C/text%3E%3Ctext x='150' y='80' font-size='22'%3E7%3C/text%3E%3Ctext x='70' y='150' font-size='34'%3E9%3C/text%3E%3Ctext x='185' y='200' font-size='26'%3E1%3C/text%3E%3Ctext x='20' y='215' font-size='20'%3E5%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-size: 240px 240px; animation: digits 60s linear infinite;
+  }
+  @keyframes digits { to { background-position: 240px 480px; } }
+
+  /* gloss + hover lift on glass cards */
+  html[data-mode="janam"] .card:not(.inverse), html[data-mode="numero"] .card:not(.inverse) {
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .22));
+    transition: translate .35s cubic-bezier(.2, .9, .3, 1.2), box-shadow .35s;
+  }
+  html[data-mode="janam"] .card:not(.inverse):hover, html[data-mode="numero"] .card:not(.inverse):hover {
+    translate: 0 -4px;
+    box-shadow: inset 0 1px 0 #fff, 0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent), 0 28px 50px -26px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  }
+  html[data-theme="dark"][data-mode="janam"] .card:not(.inverse), html[data-theme="dark"][data-mode="numero"] .card:not(.inverse) { background-image: linear-gradient(135deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 40%); border-color: rgba(255, 255, 255, .1); }
+
+  /* result header: slow light sweep */
+  html[data-mode="janam"] .card.inverse, html[data-mode="numero"] .card.inverse { overflow: hidden; }
+  html[data-mode="janam"] .card.inverse::after, html[data-mode="numero"] .card.inverse::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent calc(var(--sheen) - 14%), rgba(255, 255, 255, .18) var(--sheen), transparent calc(var(--sheen) + 14%));
+    animation: sheen 5.5s ease-in-out infinite;
+  }
+  @keyframes sheen { 0% { --sheen: -30%; } 60%, 100% { --sheen: 130%; } }
+
+  /* tab chips: glass, glow when active */
+  html[data-mode="janam"] [role=tablist] > [role=tab], html[data-mode="numero"] [role=tablist] > [role=tab] { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); background-color: color-mix(in srgb, var(--color-surface) 55%, transparent); }
+  html[data-mode="janam"] [role=tab][aria-selected=true], html[data-mode="numero"] [role=tab][aria-selected=true] { background-color: var(--color-gold); box-shadow: 0 10px 24px -8px var(--color-gold), inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+  /* panel content staggers in */
+  html[data-mode="janam"] .panel, html[data-mode="numero"] .panel { animation: panel .5s cubic-bezier(.2, .8, .2, 1) both; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > *, html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > * { animation: pop-in .65s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: calc(min(var(--n, 0), 9) * 60ms); }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(1), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(1) { --n: 0; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(2), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(2) { --n: 1; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(3), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(3) { --n: 2; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(4), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(4) { --n: 3; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(5), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(5) { --n: 4; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(6), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(6) { --n: 5; }
+  html[data-mode="janam"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(n+7), html[data-mode="numero"] .panel :is(.grid, .space-y-5, .space-y-6, .space-y-4) > :nth-child(n+7) { --n: 7; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(26px) scale(.95); filter: blur(8px); } }
+
+  /* table rows cascade */
+  html[data-mode="janam"] .panel .data tbody tr, html[data-mode="numero"] .panel .data tbody tr { animation: fade .5s ease-out both; }
+  html[data-mode="janam"] .panel .data tbody tr:nth-child(-n+12), html[data-mode="numero"] .panel .data tbody tr:nth-child(-n+12) { animation-name: row-in; }
+  @keyframes row-in { from { opacity: 0; transform: translateX(-14px); } }
+  html[data-mode="janam"] .panel .data tbody tr:hover, html[data-mode="numero"] .panel .data tbody tr:hover { background: color-mix(in srgb, var(--color-gold) 10%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-mode] body::before, html[data-mode] body::after, html[data-mode] .card.inverse::after, html[data-mode] .panel, html[data-mode] .panel * { animation: none !important; }
+}
+html.still body::before, html.still body::after, html.still .card.inverse::after { animation-play-state: paused !important; }

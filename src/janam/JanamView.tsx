@@ -65,7 +65,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
                     className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{label}</button>
                 ))}
               </div>
-              <div id="j-panel" role="tabpanel" aria-labelledby={`jt-${tab}`} className="panel mt-6"><Section p={result} now={now} /></div>
+              <div key={tab} id="j-panel" role="tabpanel" aria-labelledby={`jt-${tab}`} className="panel mt-6"><Section p={result} now={now} /></div>
               <p className="mt-8 text-xs leading-relaxed text-muted">Astrology is a traditional belief system for reflection. Rules differ between schools; consult a qualified astrologer before major decisions. Nothing here is medical, legal or financial advice.</p>
             </div>
           )}
