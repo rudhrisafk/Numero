@@ -601,3 +601,33 @@ p, h1, h2, h3, li, td, th { overflow-wrap: anywhere; }
 @media screen and (min-width: 640px) and (max-width: 1023px) and (pointer: coarse) {
   .bottom-nav { background: var(--color-void); box-shadow: 0 12px 34px -10px rgba(40, 10, 40, .4); }
 }
+
+/* ---- Phone: glass without heavy blur, springy motion ---- */
+@media screen and (max-width: 639px) {
+  /* frosted-look cards: translucent tint, bright top edge, no backdrop blur (cheap on phones) */
+  .card:not(.inverse) { background-color: color-mix(in srgb, var(--color-surface) 82%, transparent); border: 1px solid rgba(255, 255, 255, .65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 12px 28px -20px rgba(40, 10, 40, .4); }
+  html[data-theme="dark"] .card:not(.inverse) { border-color: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 12px 28px -20px rgba(0, 0, 0, .7); }
+  /* a few real glass surfaces */
+  .glass-bar, .tab-chip, .btn-glass { -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+  /* light fade-up instead of blur pop-in */
+  .panel :is(.grid, .space-y-4, .space-y-5, .space-y-6) > * { animation: soft-in .45s cubic-bezier(.2, .8, .25, 1) both !important; animation-delay: calc(min(var(--n, 0), 6) * 45ms) !important; }
+  @keyframes soft-in { from { opacity: 0; transform: translateY(16px); } }
+  /* springy press feedback */
+  .btn, .tab-chip, .nav-btn, .bn-item, .koota-tile { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, color .2s; }
+  .btn:active, .tab-chip:active, .nav-btn:active { transform: scale(.95); }
+  .koota-tile:active { transform: scale(.98); }
+  /* hero chakra floats gently */
+  .chakra { animation: float-y 6s ease-in-out infinite; }
+  @keyframes float-y { 50% { transform: translateY(-8px); } }
+}
+
+/* bottom bar: one glass pill that slides between the three modes */
+@media screen and (max-width: 1023px) and (min-height: 501px) {
+  .bottom-nav { --i: 0; --col: calc((100% - 16px) / 3); }
+  .bottom-nav:has(.bn-item:nth-child(2)[aria-current=page]) { --i: 1; }
+  .bottom-nav:has(.bn-item:nth-child(3)[aria-current=page]) { --i: 2; }
+  .bottom-nav::before { content: ""; position: absolute; top: 10px; width: 64px; height: 32px; border-radius: 16px; left: calc(8px + var(--col) * var(--i) + (var(--col) - 64px) / 2); background: var(--color-gold); box-shadow: 0 8px 18px -8px var(--color-gold), inset 0 1px 0 rgba(255, 255, 255, .35); transition: left .45s cubic-bezier(.3, 1.35, .45, 1); }
+  .bn-item { position: relative; z-index: 1; }
+  .bn-item[aria-current=page] .bn-pill { background: transparent; box-shadow: none; scale: 1; color: var(--color-void); }
+}
+@media (prefers-reduced-motion: reduce) { .chakra { animation: none !important; } .bottom-nav::before { transition: none; } }
