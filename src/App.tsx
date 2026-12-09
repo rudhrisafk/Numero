@@ -104,6 +104,26 @@ export default function App() {
     return () => document.removeEventListener('click', tick, true);
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  useEffect(() => {
+    // cursor spotlight on cards + tap ripple on buttons (delegated, cheap)
+    if (reducedMotion()) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      const c = (e.target as HTMLElement).closest?.('.card') as HTMLElement | null; if (!c) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`); });
+    };
+    const down = (e: PointerEvent) => {
+      const b = (e.target as HTMLElement).closest?.('.btn') as HTMLElement | null; if (!b) return;
+      const r = b.getBoundingClientRect(); const d = Math.max(r.width, r.height) * 2;
+      const s = document.createElement('span'); s.className = 'ripple';
+      s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      b.appendChild(s); setTimeout(() => s.remove(), 650);
+    };
+    document.addEventListener('pointermove', move as EventListener, { passive: true });
+    document.addEventListener('pointerdown', down as EventListener, { passive: true });
+    return () => { document.removeEventListener('pointermove', move as EventListener); document.removeEventListener('pointerdown', down as EventListener); };
+  }, []);
   const [ui, setUi] = useState<string>(() => { try { return localStorage.getItem('km-ui') || 'glass'; } catch { return 'glass'; } });
   const [uiOpen, setUiOpen] = useState(false);
   useEffect(() => { document.documentElement.dataset.ui = ui; try { localStorage.setItem('km-ui', ui); } catch { /* ignore */ } }, [ui]);
@@ -250,7 +270,7 @@ export default function App() {
       <div className="relative overflow-hidden">
         <HeroSky />
         <Mandala className="absolute -right-40 -top-32 size-[640px] text-gold opacity-20 max-md:opacity-[.07]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:grid-cols-[1.15fr_1fr] md:py-14">
+        <div className="hero-grid relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 md:grid-cols-[1.15fr_1fr] md:py-14">
           <div>
             <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
               <Words text="Two charts." />

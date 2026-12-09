@@ -1,4 +1,4 @@
-import { useMemo, type PointerEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { NAKSHATRAS } from '../engine/ashtakootData';
 import { reducedMotion } from '../motion';
@@ -39,9 +39,16 @@ export function Tilt({ children }: { children: ReactNode }) {
 }
 
 export function Marquee({ items = NAKSHATRAS }: { items?: readonly string[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  // same scroll speed (px/s) on every page, whatever the strip length
+  useLayoutEffect(() => {
+    const t = track.current; if (!t) return;
+    const set = () => { const w = t.scrollWidth / 2; if (w) t.style.animationDuration = `${Math.round(w / 70)}s`; };
+    set(); const ro = new ResizeObserver(set); ro.observe(t); return () => ro.disconnect();
+  }, [items]);
   return (
-    <div aria-hidden className="no-print marquee overflow-hidden border-y border-hair bg-surface py-3.5">
-      <div className="marquee-track loop flex w-max">
+    <div aria-hidden className="no-print marquee overflow-hidden border-y border-hair bg-surface">
+      <div ref={track} className="marquee-track loop flex w-max">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex">
             {items.map((n) => <span key={n} className="flex items-center gap-6 pr-6 text-sm font-semibold text-muted">{n}<span className="text-saffron">✦</span></span>)}

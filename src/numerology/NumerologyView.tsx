@@ -35,7 +35,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
     <div>
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(#000_55%,transparent)]"><span className="aurora aurora-a loop" /><span className="aurora aurora-b loop" /></div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-[1.15fr_1fr]">
+        <div className="hero-grid relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-[1.15fr_1fr]">
           <div>
             <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
               <Words text="Your name." />

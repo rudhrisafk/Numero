@@ -707,3 +707,29 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
   html[data-ui="bold"] body::before, html[data-ui="bold"] .aurora { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ui-pop { animation: none; } }
+
+/* ---------- Same strip position + speed on all three pages ---------- */
+.marquee { padding-block: 0; height: 52px; display: flex; align-items: center; }
+.marquee-track { animation: marquee 60s linear infinite; }
+@media (min-width: 768px) { .hero-grid { min-height: clamp(680px, calc(100svh - 120px), 780px); } }
+
+/* ---------- Next-level motion ---------- */
+.btn { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 65%); transform: scale(0); animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* spotlight that follows the pointer */
+  .card:not(.inverse) { position: relative; }
+  .card:not(.inverse)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-gold) 20%, transparent), transparent 70%); }
+  @media (hover: hover) { .card:not(.inverse):hover::after { opacity: 1; } }
+  /* scroll-driven reveal: cards rise, un-blur and settle as they enter */
+  @supports (animation-timeline: view()) {
+    .card:not(.inverse), .reveal-on-scroll { animation: card-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .panel .card:not(.inverse) { animation: none; }
+    @keyframes card-rise { from { opacity: 0; transform: translateY(46px) scale(.94) rotateX(8deg); filter: blur(6px); } }
+  }
+  /* headings: gentle gradient shimmer + staggered underline draw */
+  /* nav pills & chips: springy lift */
+  .tab-chip:hover, .nav-btn:hover { transform: translateY(-2px); }
+  .bottom-nav button:active { transform: scale(.9); transition: transform .12s; }
+}

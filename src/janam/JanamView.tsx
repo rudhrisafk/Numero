@@ -40,7 +40,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
       <div className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0"><span className="aurora aurora-a loop" /><span className="aurora aurora-b loop" /></div>
         <Mandala className="absolute -left-48 -top-40 size-[620px] text-gold opacity-20 max-md:opacity-[.07]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
+        <div className="hero-grid relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_1fr] md:py-16">
           <div>
           <h1 className="text-[clamp(2rem,4.1vw,3.2rem)] font-extrabold leading-[1.14] tracking-[-0.045em]">
             <Words text="One birth chart." />
