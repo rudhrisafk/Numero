@@ -36,7 +36,7 @@ export default function Showcase() {
         ))}
       </div>
       <h2 className="reveal h2 mt-14">What your match is scored on</h2>
-      <ul className="mt-6 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
+      <ul className="mt-6 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
         {KOOTAS.map(([name, max, text, Icon], i) => (
           <li key={name} className="reveal" style={{ transitionDelay: `${(i % 4) * 0.09}s` }}>
             <Tilt>

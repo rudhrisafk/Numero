@@ -190,13 +190,13 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1 sm:flex-nowrap sm:py-2">
           <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }} className="flex min-h-11 items-center gap-3">
             <Logo className="size-11 shrink-0" />
-            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[520px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
+            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight leading-none max-sm:text-lg max-[380px]:hidden">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
           </a>
           <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 Â· Dasha Â· Ashtakavarga' : 'Pythagorean Â· Chaldean Â· Lo Shu'}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-0.5" aria-label="Quick actions">
             <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
-            <button className="nav-btn" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
+            <button className="nav-btn max-sm:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={mode === 'kundli' ? sample : mode === 'janam' ? sampleJ : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
             <button className="nav-btn" onClick={mode === 'kundli' ? reset : mode === 'janam' ? () => editJ(emptyPerson('Janam Kundli')) : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
             <button className="nav-btn" disabled={!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult)} onClick={print} aria-label="Print / Save PDF Report" title="Print / Save PDF Report"><Printer aria-hidden className="size-4" /><span className="max-lg:hidden">Report</span></button>
@@ -233,7 +233,7 @@ export default function App() {
               <button className="btn" onClick={sample}>View a sample report</button>
             </div>
           </div>
-          <div className="float loop mx-auto w-full max-w-[500px]"><Tilt><SkyWheel /></Tilt></div>
+          <div className="float loop mx-auto w-full max-w-[500px] max-sm:hidden"><Tilt><SkyWheel /></Tilt></div>
         </div>
       </div>
       <Marquee />
