@@ -1,8 +1,14 @@
-﻿{
+{
   "appId": "app.kundlimilan.ankjyotish",
   "appName": "COSMORA",
   "webDir": "dist",
   "backgroundColor": "#FBF5EA",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
 }
-
