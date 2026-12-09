@@ -5,7 +5,7 @@ import { numerology, type NumeroInput, type Numerology } from './numerology/engi
 import KundliReport from './print/KundliReport';
 import NumeroReport from './print/NumeroReport';
 import Mandala from './components/Mandala';
-import { Moon, Sun, Orbit, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
+import { Palette, Moon, Sun, Orbit, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
 import Hero from './components/Hero';
 import KootaSection from './components/KootaSection';
@@ -104,6 +104,26 @@ export default function App() {
     return () => document.removeEventListener('click', tick, true);
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, [dark]);
+  const [ui, setUi] = useState<string>(() => { try { return localStorage.getItem('km-ui') || 'glass'; } catch { return 'glass'; } });
+  const [uiOpen, setUiOpen] = useState(false);
+  useEffect(() => { document.documentElement.dataset.ui = ui; try { localStorage.setItem('km-ui', ui); } catch { /* ignore */ } }, [ui]);
+  useEffect(() => {
+    if (!uiOpen) return;
+    const close = (e: Event) => { if (!(e.target as HTMLElement).closest?.('.ui-pop,.ui-pop-btn')) setUiOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setUiOpen(false); };
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [uiOpen]);
+  /** Run a DOM-changing update inside a view transition of the given flavour. */
+  const morph = (kind: 'wipe' | 'morph', e: React.MouseEvent | null, apply: () => void) => {
+    const r = document.documentElement;
+    if (e) { r.style.setProperty('--wipe-x', `${e.clientX}px`); r.style.setProperty('--wipe-y', `${e.clientY}px`); }
+    if (reducedMotion() || !document.startViewTransition) { apply(); return; }
+    r.dataset.vt = kind;
+    const t = document.startViewTransition(() => flushSync(apply));
+    t.finished.finally(() => { delete r.dataset.vt; });
+  };
+  const pickUi = (v: string, e: React.MouseEvent) => { if (v !== ui) morph('morph', e, () => setUi(v)); setUiOpen(false); };
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       const c = getComputedStyle(document.documentElement).getPropertyValue('--color-void').trim();
@@ -127,7 +147,7 @@ export default function App() {
     };
     document.documentElement.style.setProperty('--wipe-x', `${e.clientX}px`);
     document.documentElement.style.setProperty('--wipe-y', `${e.clientY}px`);
-    if (!reducedMotion() && document.startViewTransition) document.startViewTransition(apply);
+    if (!reducedMotion() && document.startViewTransition) { document.documentElement.dataset.vt = 'wipe'; document.startViewTransition(apply).finished.finally(() => { delete document.documentElement.dataset.vt; }); }
     else apply();
   };
   useEffect(() => { document.documentElement.classList.toggle('still', still); }, [still]);
@@ -195,7 +215,19 @@ export default function App() {
           <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 Â· Dasha Â· Ashtakavarga' : 'Pythagorean Â· Chaldean Â· Lo Shu'}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-0.5" aria-label="Quick actions">
-            <button className="nav-btn" onClick={() => setDark((v) => !v)} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
+            <button className="nav-btn" onClick={(e) => morph('wipe', e, () => setDark((v) => !v))} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
+            <span className="relative">
+              <button className="nav-btn ui-pop-btn" onClick={() => setUiOpen((v) => !v)} aria-expanded={uiOpen} aria-haspopup="true" aria-label="Choose UI style" title="UI style"><Palette aria-hidden className="size-4" /></button>
+              {uiOpen && (
+                <div className="ui-pop" role="menu" aria-label="UI style">
+                  {([['glass', 'Glass', 'Frosted, soft'], ['solid', 'Solid', 'Flat, crisp'], ['neon', 'Neon', 'Glowing edges'], ['paper', 'Soft', 'Raised, tactile'], ['bold', 'Bold', 'Hard shadows']] as const).map(([k, n, d]) => (
+                    <button key={k} role="menuitemradio" aria-checked={ui === k} className="ui-opt" onClick={(e) => pickUi(k, e)}>
+                      <span className={`ui-swatch ui-sw-${k}`} aria-hidden /><span className="ui-meta"><b>{n}</b><small>{d}</small></span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </span>
             <button className="nav-btn max-sm:hidden" onClick={() => setStill((v) => !v)} aria-pressed={still} aria-label="Pause background motion" title={still ? 'Play motion' : 'Pause motion'}>{still ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}</button>
             <button className="nav-btn" onClick={mode === 'kundli' ? sample : mode === 'janam' ? sampleJ : sampleN} aria-label="Load Sample Couple" title={mode === 'kundli' ? 'Load Sample Couple' : 'Load sample reading'}><Users aria-hidden className="size-4" /><span className="max-lg:hidden">Sample</span></button>
             <button className="nav-btn" onClick={mode === 'kundli' ? reset : mode === 'janam' ? () => editJ(emptyPerson('Janam Kundli')) : () => editNumero(emptyNumero)} aria-label="Reset" title="Reset"><RotateCcw aria-hidden className="size-4" /><span className="max-lg:hidden">Reset</span></button>
