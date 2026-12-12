@@ -285,7 +285,7 @@ export default function App() {
               <button className="btn" onClick={sample}>View a sample report</button>
             </div>
           </div>
-          <div className="float loop mx-auto w-full max-w-[500px] max-sm:hidden"><Tilt><SkyWheel /></Tilt></div>
+          <div className="float loop mx-auto w-full max-w-[500px] max-md:max-w-[300px]"><Tilt><SkyWheel /></Tilt></div>
         </div>
       </div>
       <Marquee />

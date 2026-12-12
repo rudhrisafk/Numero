@@ -36,6 +36,21 @@ function Spectrum({ result, onPick }: { result: Result; onPick: (key: string) =>
   );
 }
 
+/** Two circles that slide together until their overlap equals the share of 36 gunas matched. */
+function Bond({ result }: { result: Result }) {
+  const share = Math.max(0, Math.min(1, result.match.total / 36));
+  const r = 44, gap = 2 * r * (1 - share) + 2; // centre distance: touching at 0, almost one circle at 36
+  const ini = (n: string) => (n.trim()[0] ?? '?').toUpperCase();
+  return (
+    <svg viewBox="0 0 240 110" className="bond mx-auto mt-2 block w-full max-w-64" role="img" aria-label={`Overlap ${Math.round(share * 100)} percent`} style={{ ['--gap' as string]: `${gap / 2}px` }}>
+      <g transform="translate(120 55)">
+        <g className="bond-a"><circle r={r} fill="var(--color-gold)" fillOpacity=".22" stroke="var(--color-gold)" /><text x={-r * 0.45} y="6" textAnchor="middle" fill="var(--color-ink)" style={{ font: '700 18px var(--font-display)' }}>{ini(result.a.input.name)}</text></g>
+        <g className="bond-b"><circle r={r} fill="var(--color-saffron)" fillOpacity=".22" stroke="var(--color-saffron)" /><text x={r * 0.45} y="6" textAnchor="middle" fill="var(--color-ink)" style={{ font: '700 18px var(--font-display)' }}>{ini(result.b.input.name)}</text></g>
+      </g>
+    </svg>
+  );
+}
+
 function Snapshot({ result }: { result: Result }) {
   const people: [Person, 'A' | 'B'][] = [[result.a, 'A'], [result.b, 'B']];
   const rows: [string, (p: Person) => string][] = [
@@ -80,7 +95,7 @@ export default function Hero({ result, onCopy, onPick, onPrint }: { onPrint: () 
     <div className="space-y-5 print:space-y-4">
       <section className="inverse card glow-border avoid-break relative grid items-center overflow-hidden p-6 md:p-10 print:p-0 print:border-0 gap-8 md:grid-cols-[320px_1fr] md:gap-14 print:grid-cols-[200px_1fr] print:gap-6" aria-label="Match verdict">
         <Mandala className="absolute -bottom-32 -right-28 size-[420px] text-gold opacity-20" />
-        <ScoreGauge score={match.total} tier={match.tier} />
+        <div><ScoreGauge score={match.total} tier={match.tier} /><Bond result={result} /></div>
         <div className="relative">
           <p className="rise flex items-center gap-3 text-sm font-semibold" style={{ color: TONE[match.tier.tone] }}>
             <span aria-hidden className="h-px w-10 bg-current" />

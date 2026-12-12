@@ -733,3 +733,13 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
   .tab-chip:hover, .nav-btn:hover { transform: translateY(-2px); }
   .bottom-nav button:active { transform: scale(.9); transition: transform .12s; }
 }
+
+/* Bond: two circles glide from far apart to their final overlap */
+.bond-a { transform: translateX(calc(var(--gap) * -1)); }
+.bond-b { transform: translateX(var(--gap)); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .bond-a { animation: bond-a 1.6s cubic-bezier(.2,.8,.2,1) .3s backwards; }
+  .bond-b { animation: bond-b 1.6s cubic-bezier(.2,.8,.2,1) .3s backwards; }
+  @keyframes bond-a { from { transform: translateX(-90px); } }
+  @keyframes bond-b { from { transform: translateX(90px); } }
+}
