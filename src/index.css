@@ -443,14 +443,16 @@ html.still body::before, html.still body::after, html.still .card.inverse::after
 .chakra { max-width: 460px; overflow: visible; }
 .ck-halo { fill: color-mix(in srgb, var(--color-gold) 9%, transparent); stroke: none; animation: breathe-soft 5s ease-in-out infinite; transform-origin: 260px 260px; }
 @keyframes breathe-soft { 50% { transform: scale(1.04); opacity: .7; } }
-.ck-line { fill: none; stroke: var(--color-gold); stroke-opacity: .45; stroke-width: 1.2; }
-.ck-dash { stroke-dasharray: 3 9; stroke-width: 2; stroke-opacity: .6; }
-.ck-tick { stroke: var(--color-gold); stroke-opacity: .5; stroke-width: 1.2; }
-.ck-glyph { font: 700 26px var(--font-display); fill: var(--color-gold); font-variant-emoji: text; }
-.ck-bead { fill: var(--color-surface); stroke: var(--color-gold); stroke-opacity: .7; stroke-width: 1.5; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--color-gold) 40%, transparent)); }
-.ck-num { font: 800 18px var(--font-display); fill: var(--color-ink); }
-.ck-core-text { font: 800 44px var(--font-display); fill: var(--color-void); }
-.ck-sub { font: 700 13px var(--font-sans); fill: var(--color-void); fill-opacity: .85; letter-spacing: .08em; }
+.ck-line { fill: none; stroke: var(--color-gold); stroke-opacity: .3; stroke-width: 1; }
+.ck-rim { stroke-opacity: .22; }
+.ck-dash { stroke-dasharray: 2 5; stroke-width: 1; stroke-opacity: .3; }
+.ck-tick { stroke: var(--color-gold); stroke-opacity: .4; stroke-width: 1; }
+.ck-glyph { font: 400 20px var(--font-display); fill: var(--color-gold); fill-opacity: .95; font-variant-emoji: text; }
+.ck-bead { fill: var(--color-raised); stroke: var(--color-gold); stroke-opacity: .5; stroke-width: 1; }
+.ck-num { font: 600 13px var(--font-display); fill: var(--color-ink); }
+.ck-core-disc { fill: none; stroke: var(--color-gold); stroke-opacity: .35; stroke-width: 1; }
+.ck-core-text { font: 700 30px var(--font-display); fill: var(--color-gold); }
+.ck-sub { font: 500 11px var(--font-sans); fill: var(--color-muted); letter-spacing: .12em; }
 .ck-spin-a, .ck-spin-b, .ck-core { transform-origin: 260px 260px; transform-box: view-box; }
 .ck-spin-a { animation: spin 70s linear infinite; }
 .ck-spin-b { animation: spin 46s linear infinite reverse; }
@@ -711,6 +713,7 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
 /* ---------- Same strip position + speed on all three pages ---------- */
 .marquee { padding-block: 0; height: 52px; display: flex; align-items: center; }
 .marquee-track { animation: marquee 60s linear infinite; }
+@media (max-width: 767.98px) { .hero-grid { min-height: 860px; } }
 @media (min-width: 768px) { .hero-grid { min-height: clamp(680px, calc(100svh - 120px), 780px); } }
 
 /* ---------- Next-level motion ---------- */
