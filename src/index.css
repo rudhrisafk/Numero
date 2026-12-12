@@ -746,3 +746,7 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
   @keyframes bond-a { from { transform: translateX(-90px); } }
   @keyframes bond-b { from { transform: translateX(90px); } }
 }
+
+/* Stat tiles: number scales with its own cell so it can never overflow or wrap on any phone */
+.stat { container-type: inline-size; }
+.stat-n { font-size: clamp(1.25rem, 19cqi, 2.25rem); line-height: 1.15; }

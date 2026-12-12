@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import { FEATURED, type City, type CityIndex } from '../engine/cities';
 import { loadCities } from '../loadCities';
@@ -11,6 +11,7 @@ export default function CitySelect({ value, onSelect, label }: { value: string; 
   const [index, setIndex] = useState<CityIndex | null>(null);
   const [failed, setFailed] = useState(false);
   const open = query !== null;
+  const box = useRef<HTMLDivElement>(null);
   const q = useDeferredValue((query ?? '').trim());
 
   useEffect(() => {
@@ -19,12 +20,22 @@ export default function CitySelect({ value, onSelect, label }: { value: string; 
 
   const results = useMemo(() => (q ? index?.search(q) ?? [] : FEATURED), [q, index]);
   useEffect(() => setActive(0), [results]);
+  // On phones the list can open below the visible area (or under the keyboard); bring the field to the top so the whole list shows.
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      const list = box.current?.querySelector('.drop')?.getBoundingClientRect();
+      const visible = (window.visualViewport?.height ?? window.innerHeight) - 72;
+      if (list && list.bottom > visible) box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [open]);
   const choose = (c: City) => { onSelect(c); setQuery(null); };
   const status = !q ? '' : failed ? 'City list could not load. Enter coordinates below.' : !index ? 'Loading the world city list…'
     : !results.length ? 'No match. Try a nearby town, or enter latitude, longitude and offset below.' : '';
 
   return (
-    <div className="relative">
+    <div ref={box} className="relative scroll-mt-24">
       <label className="label" htmlFor={id}>{label}</label>
       <Search aria-hidden className="pointer-events-none absolute left-3.5 top-[39px] size-4 text-gold" />
       <input
@@ -49,9 +60,9 @@ export default function CitySelect({ value, onSelect, label }: { value: string; 
         }}
       />
       {open && (
-        <div className="drop absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-hair bg-surface shadow-2xl">
+        <div className="drop absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-hair bg-surface shadow-2xl">
           <p aria-live="polite" className={status ? 'px-3 py-3 text-sm text-muted' : 'sr-only'}>{status || `${results.length} places listed`}</p>
-          <ul id={`${id}-list`} role="listbox" className="max-h-72 overflow-auto">
+          <ul id={`${id}-list`} role="listbox" className="max-h-[min(18rem,calc(100svh-20rem))] overflow-auto overscroll-contain">
             {results.map((c, i) => (
               <li
                 key={`${i}-${c.lat}-${c.lon}`} id={`${id}-${i}`} role="option" aria-selected={i === active}

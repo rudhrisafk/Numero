@@ -29,9 +29,9 @@ export default function Showcase() {
     <div className="no-print mx-auto max-w-6xl px-4 pt-14">
       <div ref={ref} className="reveal card grid grid-cols-2 gap-y-6 p-6 md:grid-cols-4 md:p-8">
         {STATS.map(([n, label]) => (
-          <p key={label} className="text-center">
-            <span className="nums gradient-text block font-display text-3xl font-extrabold md:text-4xl"><Counter to={n} run={run} /></span>
-            <span className="mt-1 block text-sm font-semibold text-muted">{label}</span>
+          <p key={label} className="stat min-w-0 text-center">
+            <span className="stat-n nums gradient-text block whitespace-nowrap font-display font-extrabold"><Counter to={n} run={run} /></span>
+            <span className="mt-1 block text-balance break-words text-sm font-semibold leading-snug text-muted">{label}</span>
           </p>
         ))}
       </div>
