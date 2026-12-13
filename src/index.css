@@ -750,3 +750,21 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
 /* Stat tiles: number scales with its own cell so it can never overflow or wrap on any phone */
 .stat { container-type: inline-size; }
 .stat-n { font-size: clamp(1.25rem, 19cqi, 2.25rem); line-height: 1.15; }
+
+/* Select chevron: set every background longhand in one late rule so no later shorthand can tile or drop it */
+select.field { background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 10px 6px !important; padding-right: 26px; }
+html select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23A8264A' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+html[data-mode="janam"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%230B6B5C' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+html[data-mode="numero"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%235130B8' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23FF8FAE' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+html[data-theme="dark"][data-mode="janam"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%233FD0A6' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+html[data-theme="dark"][data-mode="numero"] select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23A396FF' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
+
+
+/* Phones: data tables fit the screen and wrap instead of scrolling sideways with clipped columns */
+@media (max-width: 639.98px) {
+  table.data { font-size: 13px; table-layout: auto; }
+  table.data th { padding: 10px 8px; font-size: 12px; }
+  table.data td { padding: 9px 8px; overflow-wrap: break-word; }
+  table.data td:first-child, table.data th:first-child { white-space: nowrap; }
+}

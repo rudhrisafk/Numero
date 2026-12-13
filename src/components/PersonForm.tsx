@@ -77,13 +77,13 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
       <div className="grid grid-cols-3 gap-2">
         {(['lat', 'lon'] as const).map((k) => (
           <div key={k}>
-            <label className="label" htmlFor={id(k)}>{k === 'lat' ? 'Latitude (+N)' : 'Longitude (+E)'}</label>
+            <label className="label" htmlFor={id(k)}>{k === 'lat' ? <>Lat<span className="max-[420px]:sr-only">itude</span> (+N)</> : <>Long<span className="max-[420px]:sr-only">itude</span> (+E)</>}</label>
             <input id={id(k)} className="field nums" inputMode="text" value={value[k]} aria-invalid={showErrors && !!errors[k]}
               onChange={(e) => set({ [k]: e.target.value, place: 'Custom location', ...(value.tzManual ? {} : { tzManual: true, tz: Number.isFinite(offset) ? String(offset) : value.tz }), zone: '' })} />
           </div>
         ))}
         <div>
-          <label className="label" htmlFor={id('tz')}>UTC offset (h)</label>
+          <label className="label" htmlFor={id('tz')}>UTC<span className="max-[420px]:sr-only"> offset</span> (h)</label>
           <input id={id('tz')} className="field nums" value={value.tzManual ? value.tz : Number.isFinite(offset) ? String(offset) : ''} aria-invalid={showErrors && !!errors.tz} onChange={(e) => set({ tz: e.target.value, tzManual: true })} />
         </div>
       </div>

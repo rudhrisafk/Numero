@@ -48,7 +48,7 @@ export default function KootaSection({ result, open, onToggle }: { result: Resul
       </div>
 
       <div className="reveal card scroll-x overflow-x-auto" tabIndex={0} role="region" aria-label="Koota comparison table">
-        <table className="data min-w-[560px] print:min-w-0">
+        <table className="data sm:min-w-[560px] print:min-w-0">
           <thead><tr><th>Koota</th><th>Partner A</th><th>Partner B</th><th className="!text-right">Points</th></tr></thead>
           <tbody>
             {kootas.map((k) => <tr key={k.key}><td className="font-semibold">{k.name}</td><td>{k.a}</td><td>{k.b}</td><td className="nums text-right" style={{ color: color(k) }}>{k.score} / {k.max}</td></tr>)}

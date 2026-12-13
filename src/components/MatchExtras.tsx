@@ -43,7 +43,7 @@ export function MatchOverview({ result }: { result: Result }) {
         </section>
       </div>
       <div className="reveal card scroll-x avoid-break overflow-x-auto p-1" tabIndex={0} role="region" aria-label="Side by side comparison">
-        <table className="data min-w-[560px]">
+        <table className="data sm:min-w-[560px]">
           <thead><tr><th>Side by side</th><th>{firstName(a)}</th><th>{firstName(b)}</th></tr></thead>
           <tbody>{rows.map(([k, x, y]) => <tr key={k}><td className="font-bold">{k}</td><td>{x}</td><td>{y}</td></tr>)}</tbody>
         </table>

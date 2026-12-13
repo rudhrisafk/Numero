@@ -20,7 +20,7 @@ function PositionTable({ person }: { person: Person }) {
   const points = [chart.asc, ...PLANET_IDS.map((id) => chart.planets[id])];
   return (
     <div className="card scroll-x overflow-x-auto" tabIndex={0} role="region" aria-label={`Planetary positions for ${person.input.name}`}>
-      <table className="data min-w-[640px] print:min-w-0">
+      <table className="data md:min-w-[640px] print:min-w-0">
         <thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>Nakshatra &amp; Pada</th><th>House</th><th>Dignity / Status</th></tr></thead>
         <tbody>
           {points.map((p) => {
