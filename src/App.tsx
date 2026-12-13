@@ -357,7 +357,7 @@ export default function App() {
       {mode === 'numero' && nResult && <NumeroReport data={nResult} />}
       {!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
 
-      <nav className="bottom-nav no-print sm:hidden" aria-label="Choose experience">
+      <nav className="bottom-nav no-print sm:hidden" aria-label="Choose experience" style={{ ['--bn-i' as string]: mode === 'kundli' ? 0 : mode === 'janam' ? 1 : 2 }}>
         {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
           <button key={key} aria-current={mode === key ? 'page' : undefined} onClick={(e) => switchMode(key, e)} className="bn-item">
             <span className="bn-pill"><Icon aria-hidden className="size-5" /></span>

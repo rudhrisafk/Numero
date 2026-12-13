@@ -768,3 +768,21 @@ html[data-theme="dark"][data-mode="numero"] select.field { background-image: url
   table.data td { padding: 9px 8px; overflow-wrap: break-word; }
   table.data td:first-child, table.data th:first-child { white-space: nowrap; }
 }
+
+/* Bottom nav: one pill glides between tabs instead of three pills swapping */
+@media (max-width: 639.98px) {
+  .bottom-nav { --bn-w: calc((100vw - 16px) / 3); }
+  .bottom-nav::after { content: ""; position: absolute; top: 8px; left: calc(8px + var(--bn-w) / 2 - 32px); width: 64px; height: 32px; border-radius: 16px; background: var(--color-gold); z-index: 0; pointer-events: none; translate: calc(var(--bn-i, 0) * var(--bn-w)) 0; }
+  .bn-item { position: relative; z-index: 1; }
+  .bn-item[aria-current=page] .bn-pill { background: transparent; color: var(--color-void); }
+}
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+  .bottom-nav::after { transition: translate .5s cubic-bezier(.3, 1.35, .4, 1); }
+}
+/* Theme toggle icon turns when the theme changes */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-btn[aria-label="Dark theme"] svg { transition: rotate .6s cubic-bezier(.3, 1.3, .4, 1); }
+  .nav-btn[aria-label="Dark theme"][aria-pressed="true"] svg { rotate: 360deg; }
+}
+/* Dark Janam: green gradient headline and numbers (they were falling back to pink) */
+html[data-theme="dark"][data-mode="janam"] .gradient-text { background-image: linear-gradient(100deg, #3FD0A6, #7CE8C6 40%, #F2C46B 60%, #3FD0A6); }
