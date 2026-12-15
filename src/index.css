@@ -786,3 +786,9 @@ html[data-theme="dark"][data-mode="numero"] select.field { background-image: url
 }
 /* Dark Janam: green gradient headline and numbers (they were falling back to pink) */
 html[data-theme="dark"][data-mode="janam"] .gradient-text { background-image: linear-gradient(100deg, #3FD0A6, #7CE8C6 40%, #F2C46B 60%, #3FD0A6); }
+
+/* Marquee words stay on one line however large the device text is */
+.marquee-track, .marquee-track * { white-space: nowrap; }
+/* Stat numbers: viewport-based size (no container units) so every WebView sizes them the same */
+.stat-n { font-size: clamp(1.25rem, 7.4vw, 2.25rem); }
+@media (min-width: 768px) { .stat-n { font-size: 2.25rem; } }
