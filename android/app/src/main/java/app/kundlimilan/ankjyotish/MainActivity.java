@@ -20,6 +20,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         WebView web = getBridge().getWebView();
         web.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
+        // Keep the layout the same on every phone, whatever the system font size is set to.
+        web.getSettings().setTextZoom(100);
     }
 
     private class PrintBridge {

@@ -369,7 +369,7 @@ export default function App() {
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
           <span className="text-base font-bold text-ink">{mode === 'kundli' ? 'Kundli Milan' : mode === 'janam' ? 'Janam Kundli' : 'Ank Jyotish'}</span>
-          <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node</span>
+          <span>Lahiri ayanamsa · Whole-sign houses · Mean lunar node · v1215b</span>
           <span>Place data © <a className="underline" href="https://www.geonames.org" target="_blank" rel="noreferrer">GeoNames</a>, CC BY 4.0</span>
         </div>
       </footer>

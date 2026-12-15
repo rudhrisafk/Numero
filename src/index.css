@@ -792,3 +792,12 @@ html[data-theme="dark"][data-mode="janam"] .gradient-text { background-image: li
 /* Stat numbers: viewport-based size (no container units) so every WebView sizes them the same */
 .stat-n { font-size: clamp(1.25rem, 7.4vw, 2.25rem); }
 @media (min-width: 768px) { .stat-n { font-size: 2.25rem; } }
+
+/* Bottom nav: equal columns that can never be pushed wider by a long label */
+@media (max-width: 639.98px) {
+  .bottom-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bn-item { min-width: 0; }
+  .bn-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: min(12px, 3.3vw); line-height: 1.2; }
+  .bn-pill { width: min(64px, 80%); }
+  .bottom-nav::after { width: min(64px, calc(var(--bn-w) * .8)); left: calc(8px + var(--bn-w) / 2 - min(32px, var(--bn-w) * .4)); }
+}
