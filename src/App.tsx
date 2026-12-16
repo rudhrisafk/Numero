@@ -70,8 +70,30 @@ function restore() {
   return { a, b, nInput, result, nResult, j, jResult, jTab: s.jTab ?? 'overview', mode, tab, openKootas: Array.isArray(s.openKootas) ? s.openKootas : [], still: !!s.still, dark: !!s.dark, nTab: s.nTab ?? 'core', returning: !!s.mode };
 }
 
+/** Every launch starts clean on the Kundli Milan page. Only the theme choices (dark mode, still mode) survive. */
+function freshStart() {
+  const r = restore();
+  document.documentElement.dataset.mode = 'kundli';
+  return {
+    ...r,
+    a: emptyPerson('Bride / Partner 1'), b: emptyPerson('Groom / Partner 2'), nInput: emptyNumero, j: emptyPerson('Janam Kundli'),
+    result: null as Result | null, nResult: null as Numerology | null, jResult: null as Person | null,
+    jTab: 'overview', nTab: 'core', mode: 'kundli' as Mode, tab: 'overview' as Tab, openKootas: [] as string[], returning: false,
+  };
+}
+
+// Always open at the very top; the browser must not restore an old scroll position.
+try { history.scrollRestoration = 'manual'; } catch { /* ignore */ }
+
 export default function App() {
-  const [saved] = useState(restore);
+  const [saved] = useState(freshStart);
+  useEffect(() => {
+    const top = () => window.scrollTo(0, 0);
+    top();
+    const t = setTimeout(top, 60);
+    window.addEventListener('pageshow', top);
+    return () => { clearTimeout(t); window.removeEventListener('pageshow', top); };
+  }, []);
   const [a, setA] = useState(saved.a);
   const [b, setB] = useState(saved.b);
   const [result, setResult] = useState<Result | null>(saved.result);

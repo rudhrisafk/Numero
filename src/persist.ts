@@ -20,7 +20,8 @@ function write(patch: object) {
 
 /** Saves `state` on every change, remembers the scroll position, and restores it once on open. */
 export function useResume(state: object) {
-  const [start] = useState(() => loadSaved<{ scrollY: number }>().scrollY ?? 0);
+  // Every launch opens at the top of the Kundli Milan page, so the saved scroll position is ignored.
+  const [start] = useState(0);
   useEffect(() => { write(state); });
   useEffect(() => {
     history.scrollRestoration = 'manual';
