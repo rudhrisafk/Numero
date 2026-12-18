@@ -14,6 +14,7 @@ import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
 import { MatchOverview, Horoscopes, DashaBoth } from './components/MatchExtras';
+import MatchReportView from './components/MatchReportView';
 import CosmoraIntro from './components/CosmoraIntro';
 import { HeroSky, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
 import Showcase from './components/Showcase';
@@ -30,7 +31,7 @@ import { loadSaved, useResume } from './persist';
 import { onEnter } from './forms';
 import { validateNumero } from './numerology/engine';
 
-const TABS = [['overview', 'Overview'], ['koota', 'Ashtakoot'], ['insights', 'Dosha & Insights'], ['charts', 'Kundli Charts'], ['horo', 'Horoscopes'], ['dasha', 'Dasha']] as const;
+const TABS = [['overview', 'Overview'], ['koota', 'Ashtakoot'], ['insights', 'Dosha & Insights'], ['report', 'Full report'], ['charts', 'Kundli Charts'], ['horo', 'Horoscopes'], ['dasha', 'Dasha']] as const;
 type Tab = (typeof TABS)[number][0];
 
 function calculate(a: BirthInput, b: BirthInput): Result {
@@ -352,6 +353,7 @@ export default function App() {
               <div id="panel-koota" role="tabpanel" aria-labelledby="tab-koota" className={`panel mt-8 ${tab === 'koota' ? '' : 'screen-hidden'}`}>
           <KootaSection result={result} open={openKootas} onToggle={toggleKoota} /></div>
               <div id="panel-charts" role="tabpanel" aria-labelledby="tab-charts" className={`panel mt-8 ${tab === 'charts' ? '' : 'screen-hidden'}`}><ChartSection result={result} /></div>
+              <div id="panel-report" role="tabpanel" aria-labelledby="tab-report" className={`panel mt-8 ${tab === 'report' ? '' : 'screen-hidden'}`}>{tab === 'report' && <MatchReportView result={result} />}</div>
               <div id="panel-horo" role="tabpanel" aria-labelledby="tab-horo" className={`panel mt-8 ${tab === 'horo' ? '' : 'screen-hidden'}`}>{tab === 'horo' && <Horoscopes result={result} />}</div>
               <div id="panel-dasha" role="tabpanel" aria-labelledby="tab-dasha" className={`panel mt-8 ${tab === 'dasha' ? '' : 'screen-hidden'}`}>{tab === 'dasha' && <DashaBoth result={result} />}</div>
               <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" className={`panel mt-8 ${tab === 'insights' ? '' : 'screen-hidden'}`}><InsightSection result={result} /></div>

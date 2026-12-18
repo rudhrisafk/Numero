@@ -4,6 +4,7 @@ import { NAKSHATRAS, PLANET_IDS, PLANET_NAMES, SIGNS } from '../engine/ashtakoot
 import { dashaAt } from '../engine/dasha';
 import { crossHarmony, manglik, manglikPair, seventhHouse } from '../engine/dosha';
 import { birthLine, guidance, hasOverrides, synthesis, type Person, type Result } from '../report';
+import { MatchReportBody } from '../components/MatchReportView';
 import { Letterhead, Page } from './shared';
 
 const short = (id: keyof typeof PLANET_NAMES) => PLANET_NAMES[id].split(' ')[0];
@@ -88,6 +89,8 @@ export default function KundliReport({ result }: { result: Result }) {
           </tbody>
         </table>
       </Page>
+
+      <Page title="Detailed compatibility report"><MatchReportBody result={result} /></Page>
 
       <Page title="Dosha, Dasha and relationship analysis">
         <p><strong>Manglik verdict:</strong> {manglikPair(manglik(a.chart), manglik(b.chart)).verdict}</p>
