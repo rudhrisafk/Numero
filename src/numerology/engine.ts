@@ -10,19 +10,19 @@ export function reduce(n: number, single = false): number {
   return n;
 }
 
-const pyth = (c: string) => ((c.charCodeAt(0) - 65) % 9) + 1;
-const CHALDEAN = [1, 2, 3, 4, 5, 8, 3, 5, 1, 1, 2, 3, 4, 5, 7, 8, 1, 2, 3, 4, 6, 6, 6, 5, 1, 7];
+export const pyth = (c: string) => ((c.charCodeAt(0) - 65) % 9) + 1;
+export const CHALDEAN = [1, 2, 3, 4, 5, 8, 3, 5, 1, 1, 2, 3, 4, 5, 7, 8, 1, 2, 3, 4, 6, 6, 6, 5, 1, 7];
 
 export const nameParts = (name: string) => name.normalize('NFD').toUpperCase().split(/\s+/).map((p) => p.replace(/[^A-Z]/g, '')).filter(Boolean);
 
 /** Y counts as a vowel only when no other vowel sits beside it. */
-function isVowel(part: string, i: number): boolean {
+export function isVowel(part: string, i: number): boolean {
   if ('AEIOU'.includes(part[i])) return true;
   return part[i] === 'Y' && !'AEIOU'.includes(part[i - 1] || '#') && !'AEIOU'.includes(part[i + 1] || '#');
 }
 
 /** Each name part is reduced first, then the parts are added. */
-function nameNumber(parts: string[], pick: (part: string, i: number) => boolean) {
+export function nameNumber(parts: string[], pick: (part: string, i: number) => boolean) {
   const totals = parts.map((p) => sum(p.split('').filter((_, i) => pick(p, i)).map(pyth)));
   const raw = sum(totals);
   const compound = sum(totals.map((t) => reduce(t)));

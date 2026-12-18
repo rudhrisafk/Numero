@@ -4,6 +4,7 @@ import NumerologyView from './numerology/NumerologyView';
 import { numerology, type NumeroInput, type Numerology } from './numerology/engine';
 import KundliReport from './print/KundliReport';
 import NumeroReport from './print/NumeroReport';
+import { CompatPrint } from './numerology/CompatView';
 import Mandala from './components/Mandala';
 import { Palette, Moon, Sun, Orbit, ArrowDown, ArrowRight, CheckCircle2, Hash, Heart, Pause, Play, Printer, RotateCcw, Users } from 'lucide-react';
 import PersonForm from './components/PersonForm';
@@ -377,6 +378,7 @@ export default function App() {
       {mode === 'kundli' && result && <KundliReport result={result} />}
       {mode === 'janam' && jResult && <JanamReport p={jResult} now={new Date()} />}
       {mode === 'numero' && nResult && <NumeroReport data={nResult} />}
+      {mode === 'numero' && nResult && <CompatPrint />}
       {!(mode === 'kundli' ? result : mode === 'janam' ? jResult : nResult) && <p className="print-only">Calculate a result first, then print the report.</p>}
 
       <nav className="bottom-nav no-print sm:hidden" aria-label="Choose experience" style={{ ['--bn-i' as string]: mode === 'kundli' ? 0 : mode === 'janam' ? 1 : 2 }}>

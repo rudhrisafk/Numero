@@ -7,11 +7,12 @@ import Chakra from '../components/Chakra';
 import { reducedMotion } from '../motion';
 import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
 import { Core, Future, Grid, Life, Lucky, Tools } from './sections';
+import { Compat } from './CompatView';
 
 const MARQUEE = ['1 Sun', '2 Moon', '3 Jupiter', '4 Rahu', '5 Mercury', '6 Venus', '7 Ketu', '8 Saturn', '9 Mars', 'Lo Shu', 'Mulank', 'Bhagyank', 'Pinnacle', 'Kua'] as const;
 const OUTER = ['Sun', 'Moon', 'Jupiter', 'Rahu', 'Mercury', 'Venus', 'Ketu', 'Saturn', 'Mars'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky], ['tools', 'Name & tools', Tools]] as const;
+const TABS = [['core', 'Core numbers', Core], ['grid', 'Lo Shu grid', Grid], ['life', 'Love, money, career', Life], ['future', 'Future', Future], ['lucky', 'Lucky', Lucky], ['tools', 'Name & tools', Tools], ['compat', 'Compatibility', Compat]] as const;
 
 interface Props { input: NumeroInput; onChange: (v: NumeroInput) => void; result: Numerology | null; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 

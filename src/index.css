@@ -801,3 +801,11 @@ html[data-theme="dark"][data-mode="janam"] .gradient-text { background-image: li
   .bn-pill { width: min(64px, 80%); }
   .bottom-nav::after { width: min(64px, calc(var(--bn-w) * .8)); left: calc(8px + var(--bn-w) / 2 - min(32px, var(--bn-w) * .4)); }
 }
+
+/* Numerology compatibility PDF: only the compat report prints while body.print-compat is set. */
+.compat-print { display: none; }
+@media print {
+  body.print-compat .numero-report:not(.compat-print), body.print-compat .print-only { display: none !important; }
+  body.print-compat .compat-print { display: block !important; }
+  .compat-print .card { box-shadow: none; break-inside: avoid; margin-bottom: 10px; }
+}
