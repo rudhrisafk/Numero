@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "android": "npm run build && cap sync android && cap open android",
-    "test": "tsx test/engine.test.ts && tsx test/numerology.test.ts && tsx test/janam.test.ts && tsx test/predict.test.ts"
+    "test": "tsx test/engine.test.ts && tsx test/numerology.test.ts && tsx test/janam.test.ts && tsx test/predict.test.ts && tsx test/assistant.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

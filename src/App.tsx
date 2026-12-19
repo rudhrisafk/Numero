@@ -14,6 +14,7 @@ import ChartSection from './components/ChartSection';
 import InsightSection from './components/InsightSection';
 import SkyWheel from './components/SkyWheel';
 import { MatchOverview, Horoscopes, DashaBoth } from './components/MatchExtras';
+import Assistant from './components/Assistant';
 import MatchReportView from './components/MatchReportView';
 import CosmoraIntro from './components/CosmoraIntro';
 import { HeroSky, Marquee, Petals, Tilt, ToTop, Words } from './components/Effects';
@@ -391,6 +392,8 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      <Assistant ctx={{ mode, result, person: mode === 'janam' ? jResult : result?.a ?? null, numero: nResult }} />
 
       <footer className="no-print border-t border-hair">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-xs text-muted">
