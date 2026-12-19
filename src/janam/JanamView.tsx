@@ -13,14 +13,15 @@ import { VARGAS } from '../engine/janam';
 import type { BirthInput } from '../engine/types';
 import type { Person } from '../report';
 import { Career, Marriage } from './timingSections';
+import { Muhurat, Today, Varsha } from './todaySections';
 import { LifeAreas, Outlook, PlanetAnalysis } from './predictSections';
 import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
 
 const ZODIAC = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => g + '\uFE0E');
 const GRAHAS = ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'];
 const MARQUEE_EXTRA = ['Vimshottari', 'Ashtakavarga', 'Navamsa', 'Gochar', 'Yogas', 'Panchang'] as const;
-export const JANAM_TABS = [['overview', 'Overview'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
-const VIEW = { overview: Overview, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
+export const JANAM_TABS = [['overview', 'Overview'], ['today', 'Today'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['muhurat', 'Muhurat'], ['varsha', 'Varshaphal'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
+const VIEW = { overview: Overview, today: Today, muhurat: Muhurat, varsha: Varsha, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
 
 interface Props { input: BirthInput; onChange: (v: BirthInput) => void; result: Person | null; now: Date; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 
