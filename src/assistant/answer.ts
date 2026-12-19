@@ -6,6 +6,7 @@ import { sadeSati, transits, yogas } from '../engine/janam';
 import { openDosha, firstName, type Person, type Result } from '../report';
 import type { Numerology } from '../numerology/engine';
 import { LUCKY } from '../numerology/texts';
+import { fmtRange, careerProfile, marriageProfile } from '../engine/timing';
 import { KB, NUMBER_FACTS, type Entry } from './kb';
 
 export interface Ctx { mode: 'kundli' | 'janam' | 'numero'; result: Result | null; person: Person | null; numero: Numerology | null; now: Date }
@@ -45,6 +46,14 @@ function personal(q: string, c: Ctx): Reply | null {
   if (c.mode === 'kundli' && r && has(/bhakoot/) && asksMine) { const s = openDosha(r, 'bhakoot'), k = r.match.kootas.find((x) => x.key === 'bhakoot')!; return { text: `Bhakoot score is ${k.score} of 7. ${s === 'none' ? 'No Bhakoot Dosha.' : s === 'cancelled' ? 'Score is 0 but the sign lords are friendly, so the dosha is cancelled.' : 'Bhakoot Dosha is present with no exception found.'} ${k.why}`, source: 'Your match result' }; }
   if (r && c.mode === 'kundli' && has(/manglik/) && (asksMine || has(/\bwe\b|\bhum|\bdono/))) return { text: [r.a, r.b].map((x) => { const m = manglik(x.chart); return `${firstName(x)}: ${m.level}${m.cancellations.length ? ` (${m.cancellations.join(' ')})` : ''}`; }).join('. ') + '.', source: 'Your match result' };
   if (p && has(/manglik/) && asksMine) { const m = manglik(p.chart); return { text: `${m.level}. Mars is in house ${m.refs.map((x) => `${x.house} from ${x.from}`).join(', ')}.${m.cancellations.length ? ' Cancellation: ' + m.cancellations.join(' ') : m.level !== 'Non-Manglik' ? ' No cancellation found.' : ''}`, source: 'Your chart' }; }
+  if (p && has(/marriage|shaadi|vivah|married|shadi/) && (has(/\b(when|kab|time|period|yog|yoga|promise|chance)\b/) && (asksMine || has(/\b(i|me|mujhe|mera)\b|\bmarriage\b/)))) {
+    const m = marriageProfile(p.chart, c.now), up = m.periods.filter((w) => w.state !== 'past');
+    return { text: `Marriage promise: ${m.tendency.toLowerCase()} (${m.sup} supportive and ${m.del} delaying conditions). ${up.length ? `Favourable periods ahead: ${up.map((w) => `${fmtRange(w.start, w.end)} (${w.strength.toLowerCase()})`).join('; ')}.` : 'No favourable period ahead in the usual age range.'} These are traditional windows, not guarantees. See Janam > Marriage.`, followUps: ['When is my career peak?'], source: 'Your chart' };
+  }
+  if (p && has(/career|job|naukri|profession|business/) && has(/\b(peak|best|when|kab|growth|rise|success)\b/)) {
+    const k = careerProfile(p.chart, c.now);
+    return { text: `Career promise: ${k.tendency.toLowerCase()}. ${k.peak ? `Likely peak window: ${fmtRange(k.peak.start, k.peak.end)} (age ${Math.round(k.peak.ageStart)} to ${Math.round(k.peak.ageEnd)}, ${k.peak.strength.toLowerCase()}).` : 'No clear peak window was found.'} Fields the chart points to: ${k.fields.map((f) => f.text.split(',')[0]).join(', ')}. Traditional timing, not a guarantee. See Janam > Career peak.`, followUps: ['When will I get married?'], source: 'Your chart' };
+  }
   if (p && has(/\b(lagna|ascendant)\b/) && asksMine) return { text: `Your Lagna is ${SIGNS[p.chart.asc.sign]}.`, source: 'Your chart' };
   if (p && has(/\b(rashi|moon sign)\b/) && asksMine) return { text: `Your Moon sign (Rashi) is ${SIGNS[p.chart.planets.Mo.sign]}.`, source: 'Your chart' };
   if (p && has(/\b(nakshatra|birth star|pada)\b/) && asksMine) { const mo = p.chart.planets.Mo; return { text: `Your Nakshatra is ${NAKSHATRAS[mo.nakshatra]}, pada ${mo.pada}.`, source: 'Your chart' }; }
@@ -67,7 +76,9 @@ function personal(q: string, c: Ctx): Reply | null {
     if (has(/personal year|this year|is saal/) && n) return { text: `Your personal year number is ${n.personal.year}, personal month ${n.personal.month} and personal day ${n.personal.day}.`, source: 'Your numerology' };
     if (has(/\bkua\b/) && asksMine) return n ? { text: n.kua ? `Your Kua number is ${n.kua}.` : 'Select a gender in the form to get a Kua number.', source: 'Your numerology' } : need('numerology');
   }
-  const topic = has(/\b(lagna|ascendant|rashi|moon sign|nakshatra|birth star|dasha|mahadasha|antardasha|sade sati|dhaiya|yogas?|manglik)\b/) || has(/\b(score|guna|gun milan)\b/);
+  if (!p && has(/marriage|shaadi|married|vivah/) && has(/\b(when|kab)\b/) && has(/\b(i|me|mujhe|my|mera)\b/)) return need('the Janam Kundli');
+  if (!p && has(/career|naukri|job/) && has(/\b(peak|best|kab|when)\b/) && has(/\b(i|me|mujhe|my|mera)\b/)) return need('the Janam Kundli');
+  const topic = has(/\b(marriage|shaadi|career|peak)\b/) || has(/\b(lagna|ascendant|rashi|moon sign|nakshatra|birth star|dasha|mahadasha|antardasha|sade sati|dhaiya|yogas?|manglik)\b/) || has(/\b(score|guna|gun milan)\b/);
   if (asksMine && topic && !p) return need(c.mode === 'kundli' ? 'a match' : 'the Janam Kundli');
   if (asksMine && has(/\b(mulank|life path|bhagyank|lucky|personal year)\b/) && !n) return need('numerology');
   return null;

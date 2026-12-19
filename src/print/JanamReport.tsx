@@ -2,6 +2,7 @@ import KundliChartSVG from '../components/KundliChartSVG';
 import { vargaChart } from '../engine/janam';
 import type { Person } from '../report';
 import { Ashtakavarga, Dasha, Houses, Overview, Planets, Remedies, Transits, Yogas } from '../janam/sections';
+import { Career, Marriage } from '../janam/timingSections';
 import { LifeAreas, Outlook, PlanetAnalysis } from '../janam/predictSections';
 import { VARGAS } from '../engine/janam';
 import { moonChart } from '../engine/predict';
@@ -32,6 +33,8 @@ export default function JanamReport({ p, now }: { p: Person; now: Date }) {
       </Page>
       <Page title="Vimshottari Dasha"><Dasha p={p} now={now} print /></Page>
       <Page title="Planet analysis"><PlanetAnalysis p={p} now={now} /></Page>
+      <Page title="Marriage: yogas and favourable periods"><Marriage p={p} /></Page>
+      <Page title="Career: promise and likely peak"><Career p={p} /></Page>
       <Page title="Life-area analysis"><LifeAreas p={p} now={now} /></Page>
       <Page title="Outlook: 6 months, 12 months, 3 years"><Outlook p={p} now={now} /></Page>
       <Page title="Houses and aspects"><Houses p={p} now={now} /></Page>

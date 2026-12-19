@@ -32,6 +32,11 @@ export function MatchReportBody({ result }: { result: Result }) {
         <ul className="mt-3 list-disc pl-5 text-sm">{m.h7.map((h, i) => <li key={i}><b>{i ? m.B : m.A}:</b> 7th house {h.rating}. {[...h.supports, ...h.cautions].join(' ')}</li>)}</ul>
         <p className="mt-2 text-xs text-muted">Venus and Jupiter: {m.venusJupiter.join(' | ')}</p>
       </section>
+      <section className="reveal card avoid-break p-5">
+        <h3 className="h3">Marriage timing for each person</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{m.timing.map((t) => <li key={t.name}><b>{t.name}:</b> marriage promise is “{t.tendency.toLowerCase()}”. {t.periods.length ? `Upcoming favourable periods: ${t.periods.join('; ')}.` : 'No upcoming favourable period was found in the usual age range.'}</li>)}</ul>
+        <p className="mt-2 text-xs text-muted">From each person’s own chart (dasha plus Jupiter and Saturn). Windows that overlap are the most useful ones. See the Janam Marriage tab for the full conditions.</p>
+      </section>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="reveal card avoid-break p-5"><h3 className="h3 text-good">Strengths of the pairing</h3>{m.strengths.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{m.strengths.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted">No placement stands out as a clear strength.</p>}</section>
         <section className="reveal card avoid-break p-5"><h3 className="h3 text-saffron">Areas requiring attention</h3>{m.attention.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{m.attention.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="mt-2 text-sm text-muted">Nothing needs special attention.</p>}</section>

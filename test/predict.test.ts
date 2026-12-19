@@ -28,3 +28,19 @@ assert.ok(o.windows[0].events.length <= o.windows[1].events.length && o.windows[
 const m = matchReport({ a: { input: SAMPLE_A, chart }, b: { input: SAMPLE_B, chart: computeChart(SAMPLE_B) }, match: computeMatch(chart, computeChart(SAMPLE_B)), now });
 assert.equal(m.dims.length, 6); assert.ok(m.remedies.every((r) => r.issue && r.factor && r.precaution));
 console.log('Predict tests passed. Saturn/Jupiter events in 3y:', ev.filter((e) => e.kind === 'Transit').map((e) => e.title).join(' | '));
+
+// Marriage and career timing
+import { bestPeriods, careerProfile, marriageProfile } from '../src/engine/timing';
+const mp = marriageProfile(chart, now), cp = careerProfile(chart, now);
+assert.ok(mp.conds.length >= 10 && cp.conds.length >= 8);
+assert.deepEqual(marriageProfile(chart, now).periods.map((w) => w.start.getTime()), mp.periods.map((w) => w.start.getTime()));
+for (const w of [...mp.periods, ...cp.periods]) {
+  assert.ok(w.end > w.start && w.score >= 2);
+  const age = (w.start.getTime() - chart.utc.getTime()) / (365.2425 * 86400000);
+  assert.ok(age >= -0.01 && w.ageEnd <= 68.01);
+  if (w.bestMonths) assert.ok(w.bestMonths.start >= w.start && w.bestMonths.end <= new Date(w.end.getTime() + 1));
+}
+assert.ok(mp.periods.every((w) => w.ageStart >= 17.9 && w.ageEnd <= 50.1));
+assert.ok(!cp.peak || (cp.peak.ageEnd >= 30));
+assert.ok(bestPeriods(chart, { primary: 7, houses: [7], karakas: ['Ve'], fromAge: 18, toAge: 50 }, now, 2).length <= 2);
+console.log('Timing tests passed.');

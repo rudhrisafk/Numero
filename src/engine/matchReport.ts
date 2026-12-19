@@ -3,6 +3,7 @@ import { PLANET_NAMES, SIGNS } from './ashtakootData';
 import { crossHarmony, manglik, manglikPair, seventhHouse } from './dosha';
 import { vargaChart } from './janam';
 import { lifeAreas, planetReports } from './predict';
+import { fmtRange, marriageProfile } from './timing';
 import { firstName, openDosha, type Result } from '../report';
 
 const short = (id: keyof typeof PLANET_NAMES) => PLANET_NAMES[id].split(' ')[0];
@@ -65,6 +66,7 @@ export function matchReport(r: Result) {
   if (!remedies.length) remedies.push({ issue: 'No dosha or low Koota needs a remedy', factor: `Total ${match.total}/36`, why: 'No remedy is linked to a finding.', practice: 'Shared prayer or a quiet routine together is optional.', precaution: 'Nothing is required.' });
 
   const final = `${A} and ${B} score ${match.total} of 36. ${navVerdict} ${mp.verdict} ${dims.filter((d) => d.tone === 'good').length} of 6 dimensions look supportive and ${dims.filter((d) => d.tone === 'caution').length} need attention. Treat this as a basis for conversation: shared values, consent, communication and respect matter more than any score, and no part of it predicts separation, health or children.`;
-  return { nav, asc, navVerdict, harm, venusJupiter, dims, strengths, attention, remedies, final, h7: [h7a, h7b], manglik: [ma, mb], mp, A, B };
+  const timing = ([[a, A], [b, B]] as const).map(([p, name]) => { const m = marriageProfile(p.chart, now); return { name, tendency: m.tendency, periods: m.periods.filter((w) => w.state !== 'past').slice(0, 2).map((w) => `${fmtRange(w.start, w.end)} (${w.strength.toLowerCase()})`) }; });
+  return { timing, nav, asc, navVerdict, harm, venusJupiter, dims, strengths, attention, remedies, final, h7: [h7a, h7b], manglik: [ma, mb], mp, A, B };
 }
 export type MatchReport = ReturnType<typeof matchReport>;

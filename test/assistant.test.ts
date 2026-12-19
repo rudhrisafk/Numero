@@ -30,3 +30,8 @@ assert.match(t('my mulank'), /need your details|Mulank/);
 assert.match(t('my dasha now', none), /need your details/);
 assert.equal(t('my dasha now', none), t('my dasha now', none));
 console.log('Assistant tests passed.');
+assert.match(t('when will i get married', full), /Marriage promise/);
+assert.match(t('my career peak kab hoga', full), /Likely peak window|No clear peak/);
+assert.match(t('marriage yoga kya hai'), /7th house/);
+console.log('Assistant timing answers passed.');
+assert.match(t('when will i get married'), /need your details/);

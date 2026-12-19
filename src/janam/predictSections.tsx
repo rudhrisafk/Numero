@@ -4,6 +4,7 @@ import { formatDegree } from '../engine/astroEngine';
 import { yogas } from '../engine/janam';
 import { lifeAreas, outlook, planetReports } from '../engine/predict';
 import type { Person } from '../report';
+import { AreaPeriods } from './timingSections';
 
 interface P { p: Person; now: Date }
 const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -48,6 +49,7 @@ export function LifeAreas({ p, now }: P) {
             <div><b className="text-bad">Potential challenges</b><ul className="list-disc pl-5 text-muted">{a.challenges.length ? a.challenges.map((x) => <li key={x}>{x}</li>) : <li>None found</li>}</ul></div>
           </div>
           <ul className="mt-3 space-y-1 text-sm"><li><b>Dasha:</b> {a.dasha}</li><li><b>Transit:</b> {a.transit}</li>{a.vargaNote && <li><b>Divisional chart:</b> {a.vargaNote}</li>}<li><b>Guidance:</b> {a.guidance}</li><li><b>Remedy:</b> {a.remedy}</li></ul>
+          <AreaPeriods p={p} areaKey={a.key} />
         </section>
       ))}
     </div>
