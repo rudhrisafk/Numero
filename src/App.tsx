@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { t, useLang, setLang } from './i18n';
 import { flushSync } from 'react-dom';
 import NumerologyView from './numerology/NumerologyView';
 import { numerology, type NumeroInput, type Numerology } from './numerology/engine';
@@ -89,6 +90,7 @@ function freshStart() {
 try { history.scrollRestoration = 'manual'; } catch { /* ignore */ }
 
 export default function App() {
+  const lang = useLang();
   const [saved] = useState(freshStart);
   useEffect(() => {
     const top = () => window.scrollTo(0, 0);
@@ -260,6 +262,7 @@ export default function App() {
           <span className="nums mr-auto hidden whitespace-nowrap border-l border-hair pl-4 text-xs text-muted 2xl:inline">{mode === 'kundli' ? `Lahiri / Chitrapaksha ${formatDegree(lahiriAyanamsa(new Date()))}` : mode === 'janam' ? 'D1 to D60 · Dasha · Ashtakavarga' : 'Pythagorean · Chaldean · Lo Shu'}</span>
           <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <nav className="flex gap-0.5" aria-label="Quick actions">
+            <button className="nav-btn !w-auto px-2 text-xs font-extrabold" onClick={() => setLang(lang === 'hi' ? 'en' : 'hi')} aria-label={lang === 'hi' ? 'Switch to English' : 'हिंदी में बदलें'} title={lang === 'hi' ? 'English' : 'हिंदी'}>{lang === 'hi' ? 'EN' : 'हि'}</button>
             <button className="nav-btn" onClick={(e) => morph('wipe', e, () => setDark((v) => !v))} aria-pressed={dark} aria-label="Dark theme" title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}</button>
             <span className="relative">
               <button className="nav-btn ui-pop-btn" onClick={() => setUiOpen((v) => !v)} aria-expanded={uiOpen} aria-haspopup="true" aria-label="Choose UI style" title="UI style"><Palette aria-hidden className="size-4" /></button>
@@ -281,8 +284,8 @@ export default function App() {
           <div role="group" aria-label="Choose experience" className="mode-switch relative ml-auto grid grid-cols-3 rounded-full border border-hair bg-surface p-1 max-sm:hidden">
             <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(33.333%-3px)] rounded-full bg-gold transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]" style={{ transform: `translateX(${['kundli', 'janam', 'numero'].indexOf(mode) * 100}%)` }} />
             {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
-              <button key={key} aria-pressed={mode === key} aria-label={label} onClick={(e) => switchMode(key, e)} className={`relative z-10 flex min-h-10 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${mode === key ? 'text-void' : 'text-muted hover:text-ink'}`}>
-                <Icon aria-hidden className="size-4" /><span className="max-md:hidden">{label}</span>
+              <button key={key} aria-pressed={mode === key} aria-label={t(label)} onClick={(e) => switchMode(key, e)} className={`relative z-10 flex min-h-10 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors ${mode === key ? 'text-void' : 'text-muted hover:text-ink'}`}>
+                <Icon aria-hidden className="size-4" /><span className="max-md:hidden">{t(label)}</span>
               </button>
             ))}
           </div>
@@ -347,7 +350,7 @@ export default function App() {
                       const next = TABS[(i + step + TABS.length) % TABS.length][0];
                       setTab(next);
                       document.getElementById(`tab-${next}`)?.focus();
-                    }}>{label}</button>
+                    }}>{t(label)}</button>
                 ))}
               </div>
               <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" className={`panel mt-8 ${tab === 'overview' ? '' : 'screen-hidden'}`}><MatchOverview result={result} /></div>
@@ -388,7 +391,7 @@ export default function App() {
         {([['kundli', 'Match', Heart], ['janam', 'Janam', Orbit], ['numero', 'Numerology', Hash]] as const).map(([key, label, Icon]) => (
           <button key={key} aria-current={mode === key ? 'page' : undefined} onClick={(e) => switchMode(key, e)} className="bn-item">
             <span className="bn-pill"><Icon aria-hidden className="size-5" /></span>
-            <span className="bn-label">{label}</span>
+            <span className="bn-label">{t(label)}</span>
           </button>
         ))}
       </nav>

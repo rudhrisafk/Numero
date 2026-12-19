@@ -1,3 +1,5 @@
+import ShareButton from './ShareButton';
+import { t } from '../i18n';
 import { Copy, Printer } from 'lucide-react';
 import ScoreGauge, { TONE } from './ScoreGauge';
 import Mandala from './Mandala';
@@ -106,8 +108,10 @@ export default function Hero({ result, onCopy, onPick, onPrint }: { onPrint: () 
           </h2>
           <p className="rise mt-5 max-w-[62ch] leading-7 text-muted print:!mt-2 print:!leading-5" style={{ animationDelay: '.2s' }}>{s.summary}</p>
           <div className="no-print mt-6 flex flex-wrap gap-3">
-            <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Report</button>
-            <button className="btn" onClick={onCopy}><Copy aria-hidden className="size-4" />Copy Formatted Summary</button>
+            <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />{t('Download / Print Report')}</button>
+            <button className="btn" onClick={onCopy}><Copy aria-hidden className="size-4" />{t('Copy Formatted Summary')}</button>
+            <ShareButton file="kundli-milan-score.png" card={() => ({ eyebrow: 'Kundli Milan', title: `${result.a.input.name} & ${result.b.input.name}`, big: `${match.total}/36`, bigLabel: match.tier.english,
+              lines: match.kootas.slice(0, 6).map((k) => [k.name, `${k.score}/${k.max}`] as [string, string]), footer: 'Ashtakoot Guna Milan · Kundli Milan app' })} />
           </div>
         </div>
       </section>

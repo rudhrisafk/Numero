@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 import { onEnter } from '../forms';
 import { ArrowRight, Printer, ArrowDown, Grid3x3, Hash, CalendarRange, Sparkles, Mountain, Phone, Clover, Compass } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
@@ -7,6 +8,8 @@ import Chakra from '../components/Chakra';
 import { reducedMotion } from '../motion';
 import { validateNumero, type Gender, type NumeroInput, type Numerology } from './engine';
 import { Core, Future, Grid, Life, Lucky, Tools } from './sections';
+import ShareButton from '../components/ShareButton';
+import ProfileBar from '../components/ProfileBar';
 import { Compat } from './CompatView';
 
 const MARQUEE = ['1 Sun', '2 Moon', '3 Jupiter', '4 Rahu', '5 Mercury', '6 Venus', '7 Ketu', '8 Saturn', '9 Mars', 'Lo Shu', 'Mulank', 'Bhagyank', 'Pinnacle', 'Kua'] as const;
@@ -56,6 +59,7 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
           ['Love, money, career', '3', 'Traditional reading of each', Sparkles], ['Name & tools', 'A-Z', 'Pythagorean and Chaldean values', Phone], ['Lucky set', '5', 'Number, day, colour, gem, direction', Clover], ['Kua number', 'Feng Shui', 'Directions for your gender', Compass]]} />
       <div className="mx-auto max-w-6xl overflow-x-clip px-4 py-10">
         <div ref={formRef} role="form" aria-label="Numerology details" onKeyDown={onEnter(submit)} className="reveal glow-border card p-5 sm:p-8">
+          <div className="mb-4"><ProfileBar kind="numero" idPrefix="n-prof" value={input} nameOf={(v) => v.name} onLoad={onChange} /></div>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className="label" htmlFor="n-name">Full name (as on birth records)</label>
@@ -90,12 +94,16 @@ export default function NumerologyView({ input, onChange, result, onSubmit, onSa
                   <h2 className="mt-1 break-words text-3xl font-extrabold tracking-tight md:text-5xl">{result.input.name}</h2>
                   <p className="nums mt-2 text-muted">{result.input.day} {MONTHS[result.input.month - 1]} {result.input.year} · Mulank {result.mulank} · Bhagyank {result.lifePath}</p>
                 </div>
-                <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Reading</button>
+                <div className="flex flex-wrap gap-3">
+                  <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />{t('Download / Print Reading')}</button>
+                  <ShareButton file="numerology-reading.png" card={() => ({ eyebrow: 'Numerology reading', title: result.input.name, big: String(result.lifePath), bigLabel: 'Bhagyank (Life Path)',
+                    lines: [['Mulank (Birth number)', String(result.mulank)], ['Bhagyank (Life Path)', String(result.lifePath)]], footer: 'Ank Jyotish · Kundli Milan app' })} />
+                </div>
               </header>
               <div role="tablist" aria-label="Numerology sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">
                 {TABS.map(([key, label]) => (
                   <button key={key} role="tab" id={`nt-${key}`} aria-controls="n-panel" aria-selected={tab === key} onClick={() => setTab(key)}
-                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{label}</button>
+                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{t(label)}</button>
                 ))}
               </div>
               {TABS.map(([key, , Section]) => tab === key && <div key={key} id="n-panel" role="tabpanel" aria-labelledby={`nt-${key}`} className="panel mt-6"><Section d={result} /></div>)}

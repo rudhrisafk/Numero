@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 import { ArrowRight, Printer, ArrowDown, Orbit, Hourglass, Grid3x3, Home, Sparkles, Compass, Moon, Gem } from 'lucide-react';
 import ModeShowcase from '../components/ModeShowcase';
 import Chakra from '../components/Chakra';
@@ -13,6 +14,9 @@ import { VARGAS } from '../engine/janam';
 import type { BirthInput } from '../engine/types';
 import type { Person } from '../report';
 import { Career, Marriage } from './timingSections';
+import ShareButton from '../components/ShareButton';
+import { dashaAt } from '../engine/dasha';
+import { Gems, KP } from './guideSections';
 import { Muhurat, Today, Varsha } from './todaySections';
 import { LifeAreas, Outlook, PlanetAnalysis } from './predictSections';
 import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
@@ -20,8 +24,8 @@ import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yoga
 const ZODIAC = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => g + '\uFE0E');
 const GRAHAS = ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'];
 const MARQUEE_EXTRA = ['Vimshottari', 'Ashtakavarga', 'Navamsa', 'Gochar', 'Yogas', 'Panchang'] as const;
-export const JANAM_TABS = [['overview', 'Overview'], ['today', 'Today'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['muhurat', 'Muhurat'], ['varsha', 'Varshaphal'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies']] as const;
-const VIEW = { overview: Overview, today: Today, muhurat: Muhurat, varsha: Varsha, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies };
+export const JANAM_TABS = [['overview', 'Overview'], ['today', 'Today'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['muhurat', 'Muhurat'], ['varsha', 'Varshaphal'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies'], ['gems', 'Gemstone guide'], ['kp', 'KP sub-lords']] as const;
+const VIEW = { overview: Overview, today: Today, muhurat: Muhurat, varsha: Varsha, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies, gems: Gems, kp: KP };
 
 interface Props { input: BirthInput; onChange: (v: BirthInput) => void; result: Person | null; now: Date; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 
@@ -74,12 +78,16 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
                   <h2 className="mt-1 break-words text-3xl font-extrabold tracking-tight md:text-5xl">{result.input.name}</h2>
                   <p className="mt-2 text-muted">Lagna {SIGNS[result.chart.asc.sign]} · Rashi {SIGNS[result.chart.planets.Mo.sign]} · {NAKSHATRAS[result.chart.planets.Mo.nakshatra]} pada {result.chart.planets.Mo.pada}</p>
                 </div>
-                <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />Download / Print Report</button>
+                <div className="flex flex-wrap gap-3">
+                  <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />{t('Download / Print Report')}</button>
+                  <ShareButton file="janam-kundli.png" card={() => { const c = result.chart; const d = dashaAt(c.planets.Mo.lon, c.utc, now); return ({ eyebrow: 'Janam Kundli', title: result.input.name, big: SIGNS[c.asc.sign], bigLabel: 'Lagna (Ascendant)',
+                    lines: [['Rashi (Moon sign)', SIGNS[c.planets.Mo.sign]], ['Nakshatra', `${NAKSHATRAS[c.planets.Mo.nakshatra]} pada ${c.planets.Mo.pada}`], ['Sun sign (sidereal)', SIGNS[c.planets.Su.sign]], ...(d ? [['Running dasha', `${d.maha} / ${d.antar}`] as [string, string]] : [])], footer: 'Vedic birth chart · Kundli Milan app' }); }} />
+                </div>
               </header>
               <div role="tablist" aria-label="Janam Kundli sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">
                 {JANAM_TABS.map(([key, label]) => (
                   <button key={key} role="tab" id={`jt-${key}`} aria-controls="j-panel" aria-selected={tab === key} onClick={() => onTab(key)}
-                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{label}</button>
+                    className={`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition-all ${tab === key ? 'scale-105 border-gold bg-gold text-void' : 'border-hair bg-surface text-muted hover:text-ink'}`}>{t(label)}</button>
                 ))}
               </div>
               <div key={tab} id="j-panel" role="tabpanel" aria-labelledby={`jt-${tab}`} className="panel mt-6"><Section p={result} now={now} /></div>

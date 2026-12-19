@@ -1,6 +1,8 @@
 import { AlertCircle } from 'lucide-react';
+import { t } from '../i18n';
 import CitySelect from './CitySelect';
 import { placeLabel } from '../engine/cities';
+import ProfileBar from './ProfileBar';
 import OverrideDrawer from './OverrideDrawer';
 import { formatOffset, resolveOffset, validateInput } from '../engine/astroEngine';
 import type { BirthInput } from '../engine/types';
@@ -31,25 +33,27 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
       <header className="flex items-center gap-3 border-b border-hair pb-4">
         <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-lg font-bold text-void">{who}</span>
         <div>
-        <h2 id={id('title')} className="h3">{who === 'J' ? 'Birth details' : `Person ${who}`}</h2>
+        <h2 id={id('title')} className="h3">{who === 'J' ? t('Birth details') : `Person ${who}`}</h2>
         <p className="text-sm text-muted">{who === 'J' ? 'Used for every chart, dasha and transit' : who === 'A' ? 'Treated as the bride side in directional Kootas' : 'Treated as the groom side in directional Kootas'}</p>
         </div>
       </header>
 
+      <ProfileBar kind="birth" idPrefix={id('prof')} value={value} nameOf={(v) => v.name} onLoad={(v) => onChange({ ...v, tag: value.tag })} />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor={id('name')}>Full name</label>
+          <label className="label" htmlFor={id('name')}>{t('Full name')}</label>
           <input id={id('name')} className="field" value={value.name} maxLength={60} aria-invalid={showErrors && !!errors.name} onChange={(e) => set({ name: e.target.value })} />
           {err('name')}
         </div>
         <div>
-          <label className="label" htmlFor={id('tag')}>Role tag (optional)</label>
+          <label className="label" htmlFor={id('tag')}>{t('Role tag (optional)')}</label>
           <input id={id('tag')} className="field" value={value.tag} maxLength={30} onChange={(e) => set({ tag: e.target.value })} />
         </div>
       </div>
 
       <fieldset>
-        <legend className="label">Date of birth</legend>
+        <legend className="label">{t('Date of birth')}</legend>
         <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
           {select('Day', value.day, range(1, 31).map((d) => [d, String(d)]), (v) => set({ day: +v }))}
           {select('Month', value.month, MONTHS.map((m, i) => [i + 1, m]), (v) => set({ month: +v }))}
@@ -59,7 +63,7 @@ export default function PersonForm({ who, value, onChange, showErrors }: Props) 
       </fieldset>
 
       <fieldset>
-        <legend className="label">Time of birth</legend>
+        <legend className="label">{t('Time of birth')}</legend>
         <div className="grid grid-cols-3 gap-2">
           {select('Hour', value.unknownTime ? 12 : value.hour, range(1, 12).map((h) => [h, pad(h)]), (v) => set({ hour: +v }), value.unknownTime)}
           {select('Minute', value.unknownTime ? 0 : value.minute, range(0, 59).map((m) => [m, pad(m)]), (v) => set({ minute: +v }), value.unknownTime)}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { t } from '../i18n';
 import { NAKSHATRAS, PLANET_NAMES, SIGNS } from '../engine/ashtakootData';
 import { formatDegree } from '../engine/astroEngine';
 import {
@@ -30,7 +31,7 @@ export function Today({ p, now }: P) {
   return (
     <div className="space-y-4">
       <div className="card p-5">
-        <label className="block text-sm font-bold" htmlFor="today-date">Date</label>
+        <label className="block text-sm font-bold" htmlFor="today-date">{t('Date')}</label>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input id="today-date" type="date" value={iso(day)} onChange={(e) => { const d = parse(e.target.value); if (d) setDay(d); }} className="field nums !w-auto" />
           <button className="btn !w-auto" onClick={() => setDay(today)}>Today</button>
@@ -42,8 +43,8 @@ export function Today({ p, now }: P) {
         <h3 className="h3">Your day: <span className={VCLS[g.verdict]}>{g.verdict}</span> <span className="nums text-sm text-muted">({g.score}/100)</span></h3>
         <p className="mt-2 text-sm">{g.summary}</p>
         <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
-          <div><b className="text-good">Supportive areas</b><ul className="list-disc pl-5 text-muted">{g.supports.map((x) => <li key={x}>{x}</li>)}</ul></div>
-          <div><b className="text-bad">Go carefully with</b><ul className="list-disc pl-5 text-muted">{g.cautions.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <div><b className="text-good">{t('Supportive areas')}</b><ul className="list-disc pl-5 text-muted">{g.supports.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          <div><b className="text-bad">{t('Go carefully with')}</b><ul className="list-disc pl-5 text-muted">{g.cautions.map((x) => <li key={x}>{x}</li>)}</ul></div>
         </div>
         <p className="mt-3 text-xs text-muted">{NOTE}</p>
       </section>
@@ -134,7 +135,7 @@ export function Varsha({ p, now }: P) {
         <p className="mt-3 text-sm">Solar return: <b className="nums">{fmtDayTime(v.returnAt, v.offset)} {new Date(v.returnAt.getTime() + v.offset * 3600000).getUTCFullYear()}</b> ({v.weekday}). Year chart Lagna: <b>{SIGNS[v.chart.asc.sign]}</b>.</p>
       </div>
       <section className="card p-5">
-        <h3 className="h3">Year reading</h3>
+        <h3 className="h3">{t('Year reading')}</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{v.notes.map((n) => <li key={n}>{n}</li>)}</ul>
         <p className="mt-3 text-xs text-muted">Simplified Tajaka: Muntha (birth Lagna advanced one sign per year), year Lagna lord, Muntha lord and year Moon are read. The full Panchadhikari, Mudda dasha and Sahams are not included. The return is calculated for the birth place and the sidereal (Lahiri) Sun.</p>
       </section>

@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { t } from '../i18n';
+import { disableReminders, enableReminders } from '../notify';
 import { NAKSHATRAS, PLANET_NAMES, SIGNS } from '../engine/ashtakootData';
 import { formatDegree } from '../engine/astroEngine';
 import { yogas } from '../engine/janam';
-import { lifeAreas, outlook, planetReports } from '../engine/predict';
+import { lifeAreas, outlook, planetReports, type TimeEvent } from '../engine/predict';
 import type { Person } from '../report';
 import { AreaPeriods } from './timingSections';
 
@@ -30,6 +32,22 @@ export function PlanetAnalysis({ p }: P) {
         </section>
       ))}
     </div>
+  );
+}
+
+function Reminders({ events, now }: { events: TimeEvent[]; now: Date }) {
+  const [msg, setMsg] = useState('');
+  const run = async (f: () => Promise<string>) => { try { setMsg(await f()); } catch { setMsg('Could not change reminders on this device.'); } };
+  return (
+    <section className="no-print card p-5">
+      <h3 className="h3">{t('Reminders')}</h3>
+      <p className="mt-1 text-sm text-muted">Get a notification at 9:00 AM the day before each dasha change and planet sign change in the next 3 years. Works in the Android app only.</p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button className="btn btn-primary !w-auto" onClick={() => run(() => enableReminders(events, now))}>{t('Turn on reminders')}</button>
+        <button className="btn !w-auto" onClick={() => run(disableReminders)}>{t('Turn off')}</button>
+      </div>
+      <p role="status" className="mt-2 text-sm">{msg}</p>
+    </section>
   );
 }
 
@@ -61,7 +79,7 @@ export function Outlook({ p, now }: P) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">{NOTE}</p>
-      <section className="reveal card avoid-break p-5"><h3 className="h3">Running now</h3><p className="mt-1 text-sm">{o.running}</p></section>
+      <section className="reveal card avoid-break p-5"><h3 className="h3">{t('Running now')}</h3><p className="mt-1 text-sm">{o.running}</p></section>
       {o.windows.map((w) => (
         <section key={w.label} className="reveal card avoid-break p-5">
           <h3 className="h3">{w.label}</h3><p className="mt-1 text-sm text-muted">{w.summary}</p>
@@ -69,6 +87,7 @@ export function Outlook({ p, now }: P) {
             <tbody>{w.events.map((e) => <tr key={e.title + e.at.getTime()}><td className="nums whitespace-nowrap">{date(e.at)}</td><td><b>{e.title}</b><span className={`block text-xs font-bold ${TONE[e.tone]}`}>{TONE_LABEL[e.tone]}</span></td><td>{e.text}</td></tr>)}</tbody></table></div>}
         </section>
       ))}
+      <Reminders events={o.events} now={now} />
     </div>
   );
 }
