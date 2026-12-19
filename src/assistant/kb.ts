@@ -1,10 +1,11 @@
+import { GENERATED } from './kbData';
 import { LUCKY, NUMBERS, YEARS } from '../numerology/texts';
 
 export interface Entry { id: string; k: string[]; title: string; a: string; more?: string[] }
 const e = (id: string, k: string, title: string, a: string, more?: string[]): Entry => ({ id, k: k.split(',').map((x) => x.trim()), title, a, more });
 
 /** Everything here is traditional teaching, written to match how the app calculates. */
-export const KB: Entry[] = [
+const MANUAL: Entry[] = [
   e('guna', 'guna,gun milan,36,ashtakoot,ashtakoota,score,points,kitne gun,total', 'Guna Milan (36 points)', 'Ashtakoot Milan compares the Moon sign and Moon star of two people on eight factors worth 36 points: Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7, Nadi 8. The traditional minimum is 18. A higher score means more natural ease, but it does not decide whether a relationship works.', ['What is Nadi?', 'What is Bhakoot?', 'Is 18 enough?']),
   e('min18', '18,minimum,enough,pass,kitna chahiye,good score,achha score', 'Is 18 enough?', 'Traditionally 18 of 36 is the minimum. 18 to 23 is average, 24 to 27 is favourable and 28 or more is excellent. Even a high score needs a check of Manglik, Nadi and Bhakoot, and a low score does not rule out a good relationship.'),
   e('varna', 'varna,ego,spiritual,caste', 'Varna (1 point)', 'Varna compares the spiritual or work temperament of the Moon signs (Brahmin, Kshatriya, Vaishya, Shudra). It scores 1 if the groom’s Varna is equal or higher. In this app it is used only as a measure of mutual respect and ego, not as a social rank.'),
@@ -51,6 +52,8 @@ export const KB: Entry[] = [
   e('theme', 'theme,dark,light,mode,style,ui,glass,neon,bold,soft,solid,animation,still', 'Theme and style', 'Use the palette icon to change the look (Glass, Solid, Neon, Soft, Bold), the sun or moon icon for dark and light, and the pause icon for a still mode without animation.'),
   e('disclaimer', 'disclaimer,guarantee,true,sach,reliable,believe,scientific,prediction,future', 'About predictions', 'Astrology and numerology are traditional systems for reflection and guidance, not proven science. The app shows tendencies and timing from the chart, not guaranteed events, and none of it replaces medical, legal, financial or relationship advice.'),
 ];
+
+export const KB: Entry[] = [...MANUAL, ...GENERATED];
 
 export const NUMBER_FACTS = (n: number): string | null => {
   const p = NUMBERS[n]; const l = LUCKY[n];

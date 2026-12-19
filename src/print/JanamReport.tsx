@@ -6,7 +6,7 @@ import { Career, Marriage } from '../janam/timingSections';
 import { LifeAreas, Outlook, PlanetAnalysis } from '../janam/predictSections';
 import { VARGAS } from '../engine/janam';
 import { moonChart } from '../engine/predict';
-import { Letterhead, Page } from './shared';
+import { Letterhead, Page, Toc } from './shared';
 
 export default function JanamReport({ p, now }: { p: Person; now: Date }) {
   const d9 = vargaChart(p.chart, 9), d10 = vargaChart(p.chart, 10);
@@ -14,6 +14,7 @@ export default function JanamReport({ p, now }: { p: Person; now: Date }) {
     <div className="print-only report janam-report">
       <Letterhead title="Janam Kundli" subtitle={`${p.input.name} · Lahiri / Chitrapaksha ayanamsa`} date={now} />
       <Page title="Birth summary" first><Overview p={p} now={now} /></Page>
+      <Toc />
       <Page title="Charts: D1 Rashi and D9 Navamsa">
         {(['north', 'south'] as const).map((style) => (
           <div key={style} className="rp-charts">

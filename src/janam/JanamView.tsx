@@ -9,7 +9,7 @@ import { Marquee, Tilt, Words } from '../components/Effects';
 import { onEnter } from '../forms';
 import { reducedMotion } from '../motion';
 import { validateInput } from '../engine/astroEngine';
-import { SIGNS, NAKSHATRAS } from '../engine/ashtakootData';
+import { SIGNS, NAKSHATRAS, PLANET_NAMES } from '../engine/ashtakootData';
 import { VARGAS } from '../engine/janam';
 import type { BirthInput } from '../engine/types';
 import type { Person } from '../report';
@@ -81,7 +81,7 @@ export default function JanamView({ input, onChange, result, now, onSubmit, onSa
                 <div className="flex flex-wrap gap-3">
                   <button className="btn btn-primary" onClick={onPrint}><Printer aria-hidden className="size-4" />{t('Download / Print Report')}</button>
                   <ShareButton file="janam-kundli.png" card={() => { const c = result.chart; const d = dashaAt(c.planets.Mo.lon, c.utc, now); return ({ eyebrow: 'Janam Kundli', title: result.input.name, big: SIGNS[c.asc.sign], bigLabel: 'Lagna (Ascendant)',
-                    lines: [['Rashi (Moon sign)', SIGNS[c.planets.Mo.sign]], ['Nakshatra', `${NAKSHATRAS[c.planets.Mo.nakshatra]} pada ${c.planets.Mo.pada}`], ['Sun sign (sidereal)', SIGNS[c.planets.Su.sign]], ...(d ? [['Running dasha', `${d.maha} / ${d.antar}`] as [string, string]] : [])], footer: 'Vedic birth chart · Kundli Milan app' }); }} />
+                    lines: [['Rashi (Moon sign)', SIGNS[c.planets.Mo.sign]], ['Nakshatra', `${NAKSHATRAS[c.planets.Mo.nakshatra]} pada ${c.planets.Mo.pada}`], ['Sun sign (sidereal)', SIGNS[c.planets.Su.sign]], ...(d ? [['Running dasha', `${PLANET_NAMES[d.maha].split(' ')[0]} / ${PLANET_NAMES[d.antar].split(' ')[0]}`] as [string, string]] : [])], footer: 'Vedic birth chart · Kundli Milan app' }); }} />
                 </div>
               </header>
               <div role="tablist" aria-label="Janam Kundli sections" className="mt-8 flex gap-2 overflow-x-auto pb-1">

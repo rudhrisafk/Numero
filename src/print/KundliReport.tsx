@@ -5,7 +5,7 @@ import { dashaAt } from '../engine/dasha';
 import { crossHarmony, manglik, manglikPair, seventhHouse } from '../engine/dosha';
 import { birthLine, guidance, hasOverrides, synthesis, type Person, type Result } from '../report';
 import { MatchReportBody } from '../components/MatchReportView';
-import { Letterhead, Page } from './shared';
+import { Letterhead, Page, Toc } from './shared';
 
 const short = (id: keyof typeof PLANET_NAMES) => PLANET_NAMES[id].split(' ')[0];
 const when = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
@@ -42,6 +42,7 @@ export default function KundliReport({ result }: { result: Result }) {
         </table>
       </Page>
 
+      <Toc />
       <Page title="Kundli charts (Rashi, D1)">
         {(['north', 'south'] as const).map((style) => (
           <div key={style} className="rp-charts">

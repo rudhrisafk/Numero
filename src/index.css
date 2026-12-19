@@ -273,8 +273,7 @@ html[data-theme="dark"] .cursor-glow { mix-blend-mode: screen; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-@page { size: A4; margin: 12mm; }
-@page { size: A4; margin: 12mm; }
+@page { size: A4; margin: 12mm 12mm 16mm; @bottom-center { content: counter(page) ' / ' counter(pages); font-size: 9pt; color: #6b5560; } }
 @media print {
   :root {
     color-scheme: light;
@@ -297,6 +296,8 @@ html[data-theme="dark"] .cursor-glow { mix-blend-mode: screen; }
   .report .rp-logo { width: 40px; height: 40px; filter: none; }
   .rp-date { text-align: right; color: var(--color-muted); }
   .rp-break { break-before: page; }
+  .rp-toc ol { column-count: 2; column-gap: 24px; padding-left: 22px; margin: 0; font-size: 12px; line-height: 1.9; }
+  .rp-toc li { break-inside: avoid; }
   .rp-title { font-family: var(--font-display); font-size: 15px; font-weight: 800; margin: 0 0 10px; padding: 6px 10px; background: #f6eaed; border-left: 4px solid #8f1d3f; break-after: avoid; }
   .report table:not(.data) { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.5px; }
   .report table:not(.data) th, .report table:not(.data) td { border: 1px solid #dccbd0; padding: 4px 6px; text-align: left; vertical-align: top; }

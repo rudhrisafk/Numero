@@ -35,3 +35,19 @@ assert.match(t('my career peak kab hoga', full), /Likely peak window|No clear pe
 assert.match(t('marriage yoga kya hai'), /7th house/);
 console.log('Assistant timing answers passed.');
 assert.match(t('when will i get married'), /need your details/);
+
+// --- expanded data ---
+{
+  const ctx = { mode: 'janam' as const, result: null, person: null, numero: null, now: new Date() };
+  const chk = (q: string, re: RegExp) => { const r = answer(q, ctx).text; if (!re.test(r)) { console.log('FAIL', q, '->', r.slice(0, 90)); process.exitCode = 1; } else console.log('ok', q); };
+  chk('Rohini nakshatra gana', /Rohini.*Gana is Manushya/);
+  chk('what is Saturn', /Saturn.*discipline/);
+  chk('Aries rashi lord', /Aries.*Ruler: Mars/);
+  chk('7th house meaning', /7th house.*marriage/);
+  chk('what is rahu kaal', /Rahu kaal/);
+  chk('D10 chart', /career/i);
+  chk('Ekadashi tithi', /Ekadashi/);
+  chk('which gemstone should i wear', /Gemstone guide|house/);
+  chk('lal kitab', /not calculate/);
+  chk('Vishti karana', /Vishti/);
+}

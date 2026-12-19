@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Logo from '../components/Logo';
 
 export function Letterhead({ title, subtitle, date }: { title: string; subtitle: string; date: Date }) {
@@ -17,4 +17,24 @@ export function Page({ title, children, first }: { title: string; children: Reac
       {children}
     </section>
   );
+}
+
+/** Contents page. The list is filled synchronously just before printing from the report's own section titles. */
+export function Toc() {
+  useEffect(() => {
+    const fill = () => {
+      document.querySelectorAll<HTMLElement>('.rp-toc').forEach((box) => {
+        let root: HTMLElement | null = box;
+        while (root && root.querySelectorAll('.rp-title').length < 2) root = root.parentElement;
+        if (!root) return;
+        const titles = Array.from(root.querySelectorAll('.rp-title')).map((h) => (h.textContent || '').trim()).filter((x) => x && x !== 'Contents');
+        const ol = document.createElement('ol');
+        titles.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ol.appendChild(li); });
+        box.replaceChildren(ol);
+      });
+    };
+    window.addEventListener('beforeprint', fill);
+    return () => window.removeEventListener('beforeprint', fill);
+  }, []);
+  return <Page title="Contents"><div className="rp-toc" /></Page>;
 }
