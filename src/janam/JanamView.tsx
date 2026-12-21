@@ -16,7 +16,7 @@ import type { Person } from '../report';
 import { Career, Marriage } from './timingSections';
 import ShareButton from '../components/ShareButton';
 import { dashaAt } from '../engine/dasha';
-import { Gems, KP } from './guideSections';
+import { Gems, KP, LalKitab } from './guideSections';
 import { Muhurat, Today, Varsha } from './todaySections';
 import { LifeAreas, Outlook, PlanetAnalysis } from './predictSections';
 import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yogas } from './sections';
@@ -24,8 +24,8 @@ import { Ashtakavarga, Charts, Dasha, Houses, Overview, Remedies, Transits, Yoga
 const ZODIAC = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map((g) => g + '\uFE0E');
 const GRAHAS = ['Su', 'Mo', 'Ma', 'Me', 'Ju', 'Ve', 'Sa', 'Ra', 'Ke'];
 const MARQUEE_EXTRA = ['Vimshottari', 'Ashtakavarga', 'Navamsa', 'Gochar', 'Yogas', 'Panchang'] as const;
-export const JANAM_TABS = [['overview', 'Overview'], ['today', 'Today'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['muhurat', 'Muhurat'], ['varsha', 'Varshaphal'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies'], ['gems', 'Gemstone guide'], ['kp', 'KP sub-lords']] as const;
-const VIEW = { overview: Overview, today: Today, muhurat: Muhurat, varsha: Varsha, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies, gems: Gems, kp: KP };
+export const JANAM_TABS = [['overview', 'Overview'], ['today', 'Today'], ['charts', 'Charts'], ['dasha', 'Dasha'], ['houses', 'Houses'], ['yogas', 'Yogas & Doshas'], ['planets', 'Planet analysis'], ['marriage', 'Marriage'], ['career', 'Career peak'], ['areas', 'Life areas'], ['outlook', 'Outlook'], ['muhurat', 'Muhurat'], ['varsha', 'Varshaphal'], ['ashtak', 'Ashtakavarga'], ['transit', 'Transits'], ['remedies', 'Remedies'], ['gems', 'Gemstone guide'], ['kp', 'KP sub-lords'], ['lalkitab', 'Lal Kitab']] as const;
+const VIEW = { overview: Overview, today: Today, muhurat: Muhurat, varsha: Varsha, charts: Charts, dasha: Dasha, houses: Houses, yogas: Yogas, planets: PlanetAnalysis, marriage: Marriage, career: Career, areas: LifeAreas, outlook: Outlook, ashtak: Ashtakavarga, transit: Transits, remedies: Remedies, gems: Gems, kp: KP, lalkitab: LalKitab };
 
 interface Props { input: BirthInput; onChange: (v: BirthInput) => void; result: Person | null; now: Date; onSubmit: () => void; onSample: () => void; onPrint: () => void; tab: string; onTab: (t: string) => void; scrollTick: number }
 

@@ -23,7 +23,7 @@ const HI: Record<string, string> = {
   Overview: 'सारांश', Ashtakoot: 'अष्टकूट', 'Dosha & Insights': 'दोष और जानकारी', 'Full report': 'पूरी रिपोर्ट', 'Kundli Charts': 'कुंडली चार्ट', Horoscopes: 'राशिफल', Dasha: 'दशा',
   // janam tabs
   Today: 'आज', Charts: 'चार्ट', Houses: 'भाव', 'Yogas & Doshas': 'योग और दोष', 'Planet analysis': 'ग्रह विश्लेषण', Marriage: 'विवाह', 'Career peak': 'करियर शिखर', 'Life areas': 'जीवन क्षेत्र',
-  Outlook: 'आगे का दृष्टिकोण', Muhurat: 'मुहूर्त', Varshaphal: 'वर्षफल', Ashtakavarga: 'अष्टकवर्ग', Transits: 'गोचर', Remedies: 'उपाय', 'Gemstone guide': 'रत्न मार्गदर्शिका', 'KP sub-lords': 'केपी सब-लॉर्ड',
+  Outlook: 'आगे का दृष्टिकोण', Muhurat: 'मुहूर्त', Varshaphal: 'वर्षफल', Ashtakavarga: 'अष्टकवर्ग', Transits: 'गोचर', Remedies: 'उपाय', 'Gemstone guide': 'रत्न मार्गदर्शिका', 'KP sub-lords': 'केपी सब-लॉर्ड', 'Lal Kitab': 'लाल किताब',
   // numerology tabs
   'Core numbers': 'मुख्य अंक', 'Lo Shu grid': 'लो शु ग्रिड', 'Love, money, career': 'प्रेम, धन, करियर', Future: 'भविष्य', Lucky: 'शुभ', 'Name & tools': 'नाम और टूल', Compatibility: 'अनुकूलता',
   // buttons

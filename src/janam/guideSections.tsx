@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { PLANET_NAMES, SIGNS, NAKSHATRAS } from '../engine/ashtakootData';
 import { formatDegree } from '../engine/astroEngine';
 import { gemGuide, kpLords } from '../engine/kp';
+import { lalKitab } from '../engine/lalkitab';
 import type { Person } from '../report';
 
 interface P { p: Person; now: Date }
@@ -43,6 +44,21 @@ export function KP({ p }: P) {
         </table>
       </div>
       <p className="text-xs text-muted">The sub lord splits each nakshatra in Vimshottari proportions. KP practitioners normally use the Krishnamurti ayanamsa (about 6 arc-minutes from Lahiri) and Placidus cusps, while this app uses Lahiri and whole-sign houses, so a point near a sub boundary can differ from a KP software. Cuspal sub-lord judgement is not included.</p>
+    </div>
+  );
+}
+
+export function LalKitab({ p }: P) {
+  const rows = useMemo(() => lalKitab(p.chart), [p.chart]);
+  return (
+    <div className="space-y-4">
+      <div className="reveal card scroll-x avoid-break overflow-x-auto p-1" tabIndex={0} role="region" aria-label="Lal Kitab placements">
+        <table className="data">
+          <thead><tr><th>Graha</th><th>House</th><th>House owner (Malik)</th><th>Status</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.id}><td className="font-bold">{nm(r.id)}</td><td className="nums">{r.house}</td><td>{r.malik.map(nm).join(', ')}{r.own ? ' (itself)' : ''}</td><td>{r.status.join('; ')}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted">Only the fixed rules are shown: house owners, each planet’s permanent house (Pakka ghar) and its exalted and debilitated houses, taken from a published Lal Kitab lesson (onlinejyotish.com, Lesson 1). Houses are counted from your Lagna as in the rest of this app. Where that source lists a house as both Pakka ghar and debilitated (Rahu 12, Ketu 6), both are shown. Lal Kitab’s planet-in-house predictions, sleeping planets, debts (rin) and remedies (upay) are not included because no complete verified source was found, so nothing is invented. Consult a Lal Kitab specialist for those.</p>
     </div>
   );
 }

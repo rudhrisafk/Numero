@@ -48,6 +48,6 @@ assert.match(t('when will i get married'), /need your details/);
   chk('D10 chart', /career/i);
   chk('Ekadashi tithi', /Ekadashi/);
   chk('which gemstone should i wear', /Gemstone guide|house/);
-  chk('lal kitab', /not calculate/);
+  chk('lal kitab', /Pakka ghar/);
   chk('Vishti karana', /Vishti/);
 }

@@ -26,4 +26,6 @@ const k0 = kpLords(0.01); ok(k0.star === 'Ke' && k0.sub === 'Ke' && k0.sign === 
 const k1 = kpLords(13.3333 + 0.001); ok(k1.star === 'Ve', 'KP Bharani star Venus');
 const kEnd = kpLords(359.999); ok(kEnd.star === 'Me' && kEnd.sub === 'Sa', 'KP end of Revati: Mercury star, Saturn sub');
 const gg = gemGuide(c); ok(gg.rows.length === 7 && gg.rows[0].verdict === 'Life stone', 'gem guide: life stone first'); console.log(gg.rows.map((r) => r.id + ':' + r.verdict).join(' '));
+import { lalKitab } from '../src/engine/lalkitab';
+const lk = lalKitab(c); ok(lk.length === 9 && lk.every((r) => r.house >= 1 && r.house <= 12 && r.malik.length > 0), 'lal kitab rows');
 process.exit(fail ? 1 : 0);
