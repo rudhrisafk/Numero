@@ -23,7 +23,7 @@ const tokens = (q: string) => norm(q).split(' ').filter((t) => t && !STOP.has(t)
 function score(entry: Entry, q: string, toks: string[]): number {
   let s = 0;
   for (const k of entry.k) {
-    if (q.includes(k)) s += 3 + k.split(' ').length;
+    if (k.length <= 3 ? new RegExp(`(^| )${k.replace(/[^a-z0-9 ]/g, '')}( |$)`).test(q) : q.includes(k)) s += 3 + k.split(' ').length;
     else if (k.split(' ').length === 1 && toks.some((t) => t === k || (t.length > 3 && k.length > 3 && (t.startsWith(k) || k.startsWith(t))))) s += 2;
   }
   if (q.includes(entry.title.toLowerCase())) s += 4;
