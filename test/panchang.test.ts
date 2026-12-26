@@ -28,4 +28,13 @@ const kEnd = kpLords(359.999); ok(kEnd.star === 'Me' && kEnd.sub === 'Sa', 'KP e
 const gg = gemGuide(c); ok(gg.rows.length === 7 && gg.rows[0].verdict === 'Life stone', 'gem guide: life stone first'); console.log(gg.rows.map((r) => r.id + ':' + r.verdict).join(' '));
 import { lalKitab } from '../src/engine/lalkitab';
 const lk = lalKitab(c); ok(lk.length === 9 && lk.every((r) => r.house >= 1 && r.house <= 12 && r.malik.length > 0), 'lal kitab rows');
+import { vratDates } from '../src/engine/panchang';
+import { NAME_SYLLABLES } from '../src/engine/names';
+const vr = vratDates({ y: 2026, m: 12, d: 26 }, 45, 28.6139, 77.209, () => 5.5);
+const has = (n: string, d: number, m: number) => vr.some((v) => v.name.includes(n) && v.date.d === d && v.date.m === m);
+// cross-checked against a published 2027 festival list (hindupad.com)
+ok(has('Ekadashi', 3, 1) && has('Ekadashi', 19, 1) && has('Ekadashi', 2, 2), 'ekadashi dates match published list');
+ok(has('Purnima', 22, 1) && has('Amavasya', 6, 2) && has('Sankashti', 25, 1) && has('Sankranti', 15, 1), 'purnima, amavasya, sankashti, sankranti match');
+ok(vr.filter((v) => v.name === 'Vinayaka Chaturthi').length === 1, 'no duplicate tithi days');
+ok(NAME_SYLLABLES.length === 27 && NAME_SYLLABLES.every((x) => x.length === 4), 'name syllables 27x4');
 process.exit(fail ? 1 : 0);

@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { PLANET_NAMES, SIGNS, NAKSHATRAS } from '../engine/ashtakootData';
 import { formatDegree } from '../engine/astroEngine';
 import { gemGuide, kpLords } from '../engine/kp';
 import { lalKitab } from '../engine/lalkitab';
+import { NAME_SYLLABLES } from '../engine/names';
 import type { Person } from '../report';
 
 interface P { p: Person; now: Date }
@@ -59,6 +60,30 @@ export function LalKitab({ p }: P) {
         </table>
       </div>
       <p className="text-xs text-muted">Only the fixed rules are shown: house owners, each planet’s permanent house (Pakka ghar) and its exalted and debilitated houses, taken from a published Lal Kitab lesson (onlinejyotish.com, Lesson 1). Houses are counted from your Lagna as in the rest of this app. Where that source lists a house as both Pakka ghar and debilitated (Rahu 12, Ketu 6), both are shown. Lal Kitab’s planet-in-house predictions, sleeping planets, debts (rin) and remedies (upay) are not included because no complete verified source was found, so nothing is invented. Consult a Lal Kitab specialist for those.</p>
+    </div>
+  );
+}
+
+export function NameLetters({ p }: P) {
+  const mo = p.chart.planets.Mo;
+  const [nak, setNak] = useState(mo.nakshatra);
+  const [pada, setPada] = useState(mo.pada);
+  const mine = nak === mo.nakshatra && pada === mo.pada;
+  return (
+    <div className="space-y-4">
+      <section className="card p-5">
+        <h3 className="h3">Name letter from nakshatra</h3>
+        <p className="mt-1 text-sm">Your Moon is in <b>{NAKSHATRAS[mo.nakshatra]}</b> pada <b>{mo.pada}</b>, so the traditional name syllable is <b className="text-gold">{NAME_SYLLABLES[mo.nakshatra][mo.pada - 1]}</b>.</p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div><label htmlFor="nl-nak" className="block text-sm font-bold">Nakshatra</label>
+            <select id="nl-nak" className="field !w-auto" value={nak} onChange={(e) => setNak(Number(e.target.value))}>{NAKSHATRAS.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></div>
+          <div><label htmlFor="nl-pada" className="block text-sm font-bold">Pada</label>
+            <select id="nl-pada" className="field !w-auto" value={pada} onChange={(e) => setPada(Number(e.target.value))}>{[1, 2, 3, 4].map((x) => <option key={x}>{x}</option>)}</select></div>
+          {!mine && <button className="btn !w-auto" onClick={() => { setNak(mo.nakshatra); setPada(mo.pada); }}>Back to mine</button>}
+        </div>
+        <p className="mt-3 text-sm">Start with <b className="text-gold">{NAME_SYLLABLES[nak][pada - 1]}</b>. All four padas of {NAKSHATRAS[nak]}: {NAME_SYLLABLES[nak].join(', ')}.</p>
+        <p className="mt-2 text-xs text-muted">Use this for a baby by entering the baby’s birth Moon nakshatra and pada (Janam tab with the baby’s details shows it directly). Regional lists differ slightly, so confirm with your family pandit.</p>
+      </section>
     </div>
   );
 }

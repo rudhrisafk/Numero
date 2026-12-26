@@ -3,7 +3,7 @@ import { t } from '../i18n';
 import { NAKSHATRAS, PLANET_NAMES, SIGNS } from '../engine/ashtakootData';
 import { formatDegree } from '../engine/astroEngine';
 import {
-  EVENTS, findMuhurat, fmtDayTime, fmtTime, gochar, localDateOf, offsetOn, panchangFor, varshaphal, type EventKind, type LocalDate,
+  EVENTS, findMuhurat, fmtDayTime, fmtTime, gochar, localDateOf, offsetOn, panchangFor, varshaphal, vratDates, type EventKind, type LocalDate,
 } from '../engine/panchang';
 import type { Person } from '../report';
 
@@ -146,6 +146,33 @@ export function Varsha({ p, now }: P) {
           {rows.map((r) => <Row key={r.id} k={short(r.id as keyof typeof PLANET_NAMES)} v={`${SIGNS[r.sign]} ${formatDegree(r.degree)} · house ${r.house}${r.retro && r.id !== 'Ra' && r.id !== 'Ke' ? ' (R)' : ''}`} />)}
         </div>
       </section>
+    </div>
+  );
+}
+export function VratDates({ p, now }: P) {
+  const { lat, lon } = coords(p);
+  const off0 = offsetOn(p.input, now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const today = localDateOf(now, off0);
+  const [span, setSpan] = useState(60);
+  const [only, setOnly] = useState('all');
+  const list = useMemo(() => vratDates(today, span, lat, lon, (d) => offsetOn(p.input, d.y, d.m, d.d)), [span, lat, lon, p, today.y, today.m, today.d]);
+  const shown = list.filter((v) => only === 'all' || v.name.includes(only));
+  return (
+    <div className="space-y-4">
+      <div className="card flex flex-wrap items-end gap-3 p-5">
+        <div><label htmlFor="vr-span" className="block text-sm font-bold">Next</label>
+          <select id="vr-span" className="field !w-auto" value={span} onChange={(e) => setSpan(Number(e.target.value))}><option value={30}>30 days</option><option value={60}>60 days</option><option value={120}>120 days</option><option value={365}>1 year</option></select></div>
+        <div><label htmlFor="vr-only" className="block text-sm font-bold">Show</label>
+          <select id="vr-only" className="field !w-auto" value={only} onChange={(e) => setOnly(e.target.value)}>{['all', 'Ekadashi', 'Purnima', 'Amavasya', 'Pradosh', 'Sankashti', 'Vinayaka', 'Sankranti'].map((x) => <option key={x} value={x}>{x === 'all' ? 'All' : x}</option>)}</select></div>
+      </div>
+      {shown.length === 0 ? <p className="card p-5 text-sm text-muted">Nothing in this range.</p> : (
+        <ul className="space-y-2">{shown.map((v, i) => (
+          <li key={`${iso(v.date)}${v.name}${i}`} className="card avoid-break p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2"><b>{v.name}</b><span className="nums text-sm text-muted">{v.vara}, {v.date.d}/{v.date.m}/{v.date.y}{v.at ? `, ${fmtTime(v.at, v.offset)}` : ''}</span></div>
+            <p className="mt-1 text-sm text-muted">{v.note}</p>
+          </li>))}</ul>
+      )}
+      <p className="text-xs text-muted">Dates use the tithi at sunrise (Pradosh: at sunset) for {p.input.place || 'your birth place'}. Different traditions and local panchangs can place a vrat one day apart, so confirm important fasts locally. Festivals that depend on the lunar month (Diwali, Holi, Navratri) are not listed.</p>
     </div>
   );
 }

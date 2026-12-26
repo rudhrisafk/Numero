@@ -268,3 +268,49 @@ export function varshaphal(natal: Chart, input: BirthInput, age: number): Varsha
   notes.push(`Moon of the year is in house ${mh} (${HOUSE_THEME[mh]}): ${[6, 8, 12].includes(mh) ? 'emotions and routine need attention' : 'steady emotional support'}.`);
   return { age, returnAt, offset, chart, muntha: { sign: mSign, house, lord, lordHouse, good }, lagnaLord: { id: ll, house: chart.planets[ll].house, sign: chart.planets[ll].sign }, moonSign: chart.planets.Mo.sign, weekday: VARA[new Date(returnAt.getTime() + offset * HOUR).getUTCDay()], notes };
 }
+
+/* ---------------- vrat / observance dates ---------------- */
+
+export interface Vrat { date: LocalDate; vara: string; name: string; note: string; at?: Date; offset: number }
+
+/** Observances by the tithi prevailing at sunrise (Pradosh: at sunset). Regional and sampradaya rules can move a date by one day. */
+export function vratDates(from: LocalDate, days: number, lat: number, lon: number, offset: (d: LocalDate) => number): Vrat[] {
+  const out: Vrat[] = [];
+  const start = Date.UTC(from.y, from.m - 1, from.d);
+  const day = (i: number): LocalDate => { const dt = new Date(start + i * 86400000); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; };
+  const sr = (d: LocalDate) => {
+    const o = offset(d), mid = new Date(Date.UTC(d.y, d.m - 1, d.d) - o * HOUR);
+    let rise: Date, set: Date;
+    try { const r = SearchRiseSet(Body.Sun, new Observer(lat, lon, 0), +1, mid, 1), s = SearchRiseSet(Body.Sun, new Observer(lat, lon, 0), -1, mid, 1); rise = r ? r.date : new Date(mid.getTime() + 6 * HOUR); set = s ? s.date : new Date(mid.getTime() + 18 * HOUR); } catch { rise = new Date(mid.getTime() + 6 * HOUR); set = new Date(mid.getTime() + 18 * HOUR); }
+    return { rise, set, o };
+  };
+  let prev = sr(day(0));
+  let prevT0 = -1;
+  for (let i = 0; i < days; i++) {
+    const d = day(i), cur = i === 0 ? prev : sr(d), nxt = sr(day(i + 1));
+    const t0 = tithiIndex(cur.rise), t1 = tithiIndex(nxt.rise);
+    const set = new Set<number>();
+    if (i === 0 || t0 !== prevT0) set.add(t0);          // a tithi that spans two sunrises is kept on its first day
+    const steps = (t1 - t0 + 30) % 30;
+    for (let k = 1; k < steps; k++) set.add((t0 + k) % 30); // tithi that begins and ends between two sunrises (kshaya)
+    prevT0 = t0;
+    const vara = VARA[new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDay()];
+    const add = (name: string, note: string, at?: Date) => out.push({ date: d, vara, name, note, at, offset: cur.o });
+    for (const t of set) {
+      const pk = t < 15 ? 'Shukla' : 'Krishna', n = (t % 15) + 1;
+      if (n === 11) add(`${pk} Ekadashi`, 'Fasting day for Vishnu. If Dashami overlaps at sunrise, some traditions shift the fast to the next day.');
+      if (t === 14) add('Purnima', 'Full Moon day.');
+      if (t === 29) add('Amavasya', 'New Moon day, observed for ancestors (pitru) offerings.');
+      if (t === 3) add('Vinayaka Chaturthi', 'Shukla Chaturthi, Ganesha worship.');
+      if (t === 18) add('Sankashti Chaturthi', 'Krishna Chaturthi; the fast is broken after moonrise, so check the local moonrise.');
+    }
+    const ts = tithiIndex(cur.set);
+    if (ts === 12 || ts === 27) add(`${ts === 12 ? 'Shukla' : 'Krishna'} Pradosh Vrat`, 'Trayodashi at sunset, Shiva worship in the evening.');
+    if (i > 0) {
+      const s0 = Math.floor(sun(prev.rise) / 30), s1 = Math.floor(sun(cur.rise) / 30);
+      if (s0 !== s1) add(`${SIGNS[s1]} Sankranti`, `Sun enters ${SIGNS[s1]} (sidereal), the start of the solar month.`, nextChange((t) => Math.floor(sun(t) / 30), prev.rise, 30) ?? undefined);
+    }
+    prev = cur;
+  }
+  return out;
+}
