@@ -251,6 +251,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <div className="orbs no-print" aria-hidden><span className="orb orb-1 loop" /><span className="orb orb-2 loop" /><span className="orb orb-3 loop" /><span className="orb orb-4 loop" /></div>
       <CosmoraIntro />
       <ToTop />
       <header className="glass-bar no-print sticky top-0 z-30">

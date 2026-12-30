@@ -836,3 +836,41 @@ html[data-theme="dark"][data-mode="janam"] .gradient-text { background-image: li
 @keyframes ai-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
 @media (min-width: 640px) { .ai-fab { bottom: 20px; right: 20px; } .ai-panel { left: auto; top: auto; width: 400px; height: min(620px, 80vh); right: 20px; bottom: 20px; } }
 @media (prefers-reduced-motion: reduce) { .ai-panel { animation: none; } }
+
+/* ---- Liquid glass: extra depth for the default Glass style ---- */
+.orbs { display: none; }
+html[data-ui="glass"] .orbs { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+html[data-ui="glass"] .orb { position: absolute; border-radius: 50%; opacity: .6; will-change: transform;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .85), rgba(255, 255, 255, .16) 34%, color-mix(in srgb, var(--color-gold) 38%, transparent) 70%, color-mix(in srgb, var(--color-saffron) 30%, transparent));
+  border: 1px solid rgba(255, 255, 255, .65);
+  box-shadow: inset 0 0 26px rgba(255, 255, 255, .6), inset -12px -16px 34px color-mix(in srgb, var(--color-gold) 45%, transparent), 0 28px 56px -28px color-mix(in srgb, var(--color-gold) 70%, transparent);
+  animation: orb-float 19s ease-in-out infinite alternate; }
+html[data-ui="glass"] .orb-1 { width: 190px; height: 190px; left: -56px; top: 16%; }
+html[data-ui="glass"] .orb-2 { width: 118px; height: 118px; right: 7%; top: 42%; animation-duration: 24s; animation-delay: -7s; }
+html[data-ui="glass"] .orb-3 { width: 270px; height: 270px; right: -96px; bottom: 4%; animation-duration: 28s; animation-delay: -3s; }
+html[data-ui="glass"] .orb-4 { width: 76px; height: 76px; left: 24%; bottom: 13%; animation-duration: 16s; animation-delay: -11s; }
+@keyframes orb-float { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(26px, -48px, 0) rotate(28deg); } }
+html[data-theme="dark"][data-ui="glass"] .orb { opacity: .38; border-color: rgba(255, 255, 255, .22); box-shadow: inset 0 0 22px rgba(255, 255, 255, .18), inset -12px -16px 34px color-mix(in srgb, var(--color-gold) 40%, transparent), 0 28px 56px -28px color-mix(in srgb, var(--color-gold) 60%, transparent); }
+
+/* prism rim + top sheen on every glass card */
+html[data-ui="glass"] .card:not(.inverse) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 38%); }
+html[data-ui="glass"] .card:not(.inverse)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 62%, color-mix(in srgb, var(--color-gold) 70%, #fff));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html[data-theme="dark"][data-ui="glass"] .card:not(.inverse) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 40%); }
+html[data-theme="dark"][data-ui="glass"] .card:not(.inverse)::before { background: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 62%, color-mix(in srgb, var(--color-gold) 60%, transparent)); }
+
+/* glossy buttons, glass tabs and inputs */
+html[data-ui="glass"] .btn-primary { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .65), inset 0 -12px 20px -12px rgba(0, 0, 0, .28), 0 12px 28px -12px var(--color-gold); }
+html[data-ui="glass"] [role=tab] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); }
+html[data-ui="glass"] [role=tab][aria-selected=true] { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 10px 22px -8px var(--color-gold); }
+html[data-ui="glass"] .field { background: color-mix(in srgb, var(--color-surface) 55%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 2px 6px rgba(60, 20, 40, .08), inset 0 1px 0 rgba(255, 255, 255, .6); }
+html[data-ui="glass"] .field:focus { box-shadow: inset 0 2px 6px rgba(60, 20, 40, .06), 0 0 0 3px color-mix(in srgb, var(--color-gold) 32%, transparent), 0 8px 24px -10px var(--color-gold); }
+html[data-ui="glass"] .glass-bar { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .55), 0 14px 34px -22px rgba(40, 10, 40, .55); -webkit-backdrop-filter: blur(26px) saturate(2); backdrop-filter: blur(26px) saturate(2); }
+html[data-ui="glass"] .bottom-nav { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .7), 0 -10px 34px -14px rgba(40, 10, 40, .4); -webkit-backdrop-filter: blur(28px) saturate(1.9); backdrop-filter: blur(28px) saturate(1.9); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui="glass"] .card:not(.inverse) { background-color: color-mix(in srgb, var(--color-surface) 92%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { html[data-ui="glass"] .orb { animation: none; } }
+html.still .orb { animation-play-state: paused !important; }
+@media print { .orbs { display: none !important; } html[data-ui="glass"] .card:not(.inverse)::before { display: none; } html[data-ui="glass"] .card:not(.inverse) { background-image: none; } }
