@@ -714,8 +714,8 @@ html[data-theme="dark"] .btn-glass:hover { background: linear-gradient(135deg, c
 /* ---------- Same strip position + speed on all three pages ---------- */
 .marquee { padding-block: 0; height: 52px; display: flex; align-items: center; }
 .marquee-track { animation: marquee 60s linear infinite; }
-@media (max-width: 767.98px) { .hero-grid { min-height: 860px; } }
-@media (min-width: 768px) { .hero-grid { min-height: clamp(680px, calc(100svh - 120px), 780px); } }
+@media (max-width: 767.98px) { .hero-grid { min-height: 860px; align-content: start; grid-template-rows: minmax(400px, auto) 1fr; } .hero-grid > :first-child { align-self: start; } .hero-grid > :last-child { min-height: 350px; display: grid; place-items: center; } }
+@media (min-width: 768px) { .hero-grid { min-height: clamp(680px, calc(100svh - 120px), 780px); } .hero-grid > :first-child { min-height: 340px; } .hero-grid > :last-child { min-height: 530px; display: grid; place-items: center; } }
 
 /* ---------- Next-level motion ---------- */
 .btn { position: relative; overflow: hidden; }
